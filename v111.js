@@ -39,22 +39,46 @@ async function token(interactive){
 }
 async function api(url,opt,interactive){const t=await token(interactive);opt=opt||{};opt.headers=Object.assign({Authorization:'Bearer '+t},opt.headers||{});const r=await fetch(url,opt);if(r.status===401){G().tok=null;throw new Error('Yetki hatası (401)')}if(!r.ok){let m='';try{m=(await r.json()).error.message}catch(e){}throw new Error('Drive '+r.status+' '+m)}return r}
 
-// --- birleştirme ---
+// --- birleştirme (üç yönlü: son eşitlemedeki durum, yerel, uzak) ---
 const ts=o=>o&&typeof o==='object'?(o.updated||o.upd||o.modified||o.mtime||0):0;
-function merge(loc,rem){
- let changed=false;
- for(const k of Object.keys(rem)){
-  if(k==='ui'||k==='v')continue;
-  const a=loc[k],b=rem[k];
-  if(a===undefined){loc[k]=b;changed=true;continue}
-  if(Array.isArray(a)&&Array.isArray(b)&&[...a,...b].every(x=>x&&typeof x==='object'&&x.id)){
-   const m=new Map(a.map(x=>[x.id,x]));
-   for(const y of b){const x=m.get(y.id);if(!x){m.set(y.id,y);changed=true}else if(ts(y)>ts(x)){m.set(y.id,y);changed=true}}
-   loc[k]=[...m.values()];
+const hs=o=>{const t=JSON.stringify(o);let h=5381;for(let i=0;i<t.length;i++)h=((h<<5)+h+t.charCodeAt(i))|0;return h};
+const isList=a=>Array.isArray(a)&&a.length>0&&a.every(x=>x&&typeof x==='object'&&x.id);
+function mergeList(L,R,base){
+ const lm=new Map(L.map(x=>[x.id,x])),rm=new Map(R.map(x=>[x.id,x])),out=new Map();let changed=false;
+ for(const id of new Set([...lm.keys(),...rm.keys()])){
+  const l=lm.get(id),r=rm.get(id),b=base?base[id]:undefined;
+  if(l&&r){
+   const hl=hs(l),hr=hs(r);
+   if(hl===hr)out.set(id,l);
+   else if(b===undefined)(ts(r)>ts(l)?(out.set(id,r),changed=true):out.set(id,l));
+   else if(hl===b){out.set(id,r);changed=true}      // yalnız uzak değişti
+   else if(hr===b)out.set(id,l);                      // yalnız yerel değişti
+   else (ts(r)>ts(l)?(out.set(id,r),changed=true):out.set(id,l)); // ikisi de değişti
+  }else if(l){ // uzakta yok
+   if(b!==undefined&&hs(l)===b)changed=true;          // uzakta silinmiş, yerelde değişmemiş -> sil
+   else out.set(id,l);
+  }else{ // yerelde yok
+   if(b!==undefined&&hs(r)===b){}                     // yerelde silinmiş -> silinmiş kalsın
+   else{out.set(id,r);changed=true}
   }
  }
- return changed;
+ return {list:[...out.values()],changed};
 }
+function merge(loc,rem){
+ const g=G();g.base=g.base||{};let changed=false,stick=false;
+ for(const k of new Set([...Object.keys(loc),...Object.keys(rem)])){
+  if(k==='ui'||k==='v'||k==='syncAt')continue;
+  const a=loc[k],b=rem[k];
+  if(a===undefined&&b!==undefined){loc[k]=b;changed=true;if(k==='stickies')stick=true;continue}
+  const la=Array.isArray(a)?a:[],ra=Array.isArray(b)?b:[];
+  if((isList(la)||la.length===0)&&(isList(ra)||ra.length===0)&&(la.length||ra.length)&&(Array.isArray(a)||a===undefined)){
+   const r=mergeList(la,ra,g.base[k]);
+   if(r.changed){loc[k]=r.list;changed=true;if(k==='stickies')stick=true}
+  }
+ }
+ return {changed,stick};
+}
+function snapBase(){const g=G();g.base={};for(const k of Object.keys(S)){if(k==='ui')continue;if(isList(S[k])){g.base[k]={};S[k].forEach(x=>g.base[k][x.id]=hs(x))}}}
 function payload(){const c=Object.assign({},S);delete c.ui;c.syncAt=Date.now();return JSON.stringify(c)}
 
 async function findFile(){
@@ -71,8 +95,9 @@ async function syncNow(interactive){
  if(busy)return;if(!G().on){setStatus('Önce “Bağlan / Yeniden bağlan” düğmesiyle Google’a bağlanın');return}busy=true;dirty=false;setStatus('Eşitleniyor…');
  try{
   const g=G();let f=await findFile(),changed=false;
-  if(f){const rem=await (await api('https://www.googleapis.com/drive/v3/files/'+f.id+'?alt=media')).json();changed=merge(S,rem)}
-  g.fileId=await upload(f&&f.id,payload());g.last=Date.now();lastErr='';
+  let stick=false;if(f){const rem=await (await api('https://www.googleapis.com/drive/v3/files/'+f.id+'?alt=media')).json();const m=merge(S,rem);changed=m.changed;stick=m.stick}
+  if(stick&&isHost)post({type:'setStickies',list:S.stickies});
+  g.fileId=await upload(f&&f.id,payload());g.last=Date.now();lastErr='';snapBase();
   if(changed){write();setStatus('✓ Eşitlendi, yeni veriler alındı. Yenileniyor…');setTimeout(()=>location.reload(),600)}
   else{save();setStatus('✓ Eşitlendi · '+new Date(g.last).toLocaleTimeString('tr-TR'))}
  }catch(e){lastErr=e.message;setStatus('⚠ '+e.message);if(interactive)toast('Senkron: '+e.message)}
