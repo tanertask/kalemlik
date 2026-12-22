@@ -33,6 +33,9 @@ function deleteFolder(p){const inside=S.lib.filter(i=>norm(i.folder)===p||norm(i
 function moveItems(ids,to){S.lib.forEach(i=>{if(ids.includes(i.id))i.folder=to});save2();toast('Taşındı: '+(to||'Ana klasör'));renderLibrary()}
 function openPath(p){V().path=p;V().q='';V().tag='';save();renderLibrary()}
 function crumbs(){const r=[['Koleksiyon','']];let acc='';norm(V().path).split('/').filter(Boolean).forEach(x=>{acc=acc?acc+'/'+x:x;r.push([x,acc])});return r}
+let selF=null;
+document.addEventListener('keydown',e=>{if(view.mode!=='kutuphane'||/INPUT|TEXTAREA|SELECT/.test((e.target||{}).tagName||'')||document.querySelector('dialog[open]'))return;const cur=norm(V().path);
+ if(e.key==='F2'&&selF){e.preventDefault();renameFolder(selF)}else if(e.key==='Delete'&&selF){e.preventDefault();deleteFolder(selF);selF=null}else if(e.key==='Enter'&&selF){e.preventDefault();const f=selF;selF=null;openPath(f)}else if(e.key==='Backspace'&&cur){e.preventDefault();openPath(parent(cur))}else if(e.key==='n'&&(e.ctrlKey&&e.shiftKey)){e.preventDefault();newFolder(cur)}});
 const o=window.renderLibrary;
 window.renderLibrary=function(){
  const v=V();if(v.path==null){v.path=''}if(v.folder){v.path=norm(v.folder);v.folder=''}
@@ -56,7 +59,7 @@ window.renderLibrary=function(){
  const fw=el('div',{className:'wf'});
  childrenOf(cur,all).forEach(f=>{const d=el('div',{className:'fd',title:f,onclick:()=>{},ondblclick:()=>openPath(f),oncontextmenu:e=>{e.preventDefault();fctx(e,f)},ondragover:e=>{e.preventDefault();d.classList.add('drop')},ondragleave:()=>d.classList.remove('drop'),ondrop:e=>{e.preventDefault();d.classList.remove('drop');const id=e.dataTransfer.getData('text/kl');if(id)moveItems([id],f)}},el('div',{className:'fi',textContent:'📁'}),el('b',{textContent:base(f)}),el('small',{textContent:countIn(f)+' öğe'}));
   // tek tık = aç (dokunmatikte çift tık zor)
-  d.onclick=()=>openPath(f);fw.append(d)});
+  d.dataset.f=f;if(selF===f)d.style.background='var(--sel)';d.onclick=()=>{if(matchMedia('(pointer:coarse)').matches)openPath(f);else{selF=f;fw.querySelectorAll('.fd').forEach(x=>x.style.background=x.dataset.f===f?'var(--sel)':'');setTimeout(()=>d.focus&&0,0)}};fw.append(d)});
  grid.parentNode.insertBefore(body,grid);body.append(tree,main);main.append(fw,grid);root.insertBefore(bar,body);
  if(!fw.children.length)fw.remove();
  // öğeleri sürüklenebilir yap

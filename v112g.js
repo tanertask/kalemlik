@@ -13,14 +13,15 @@ const sel=(opts,v,f)=>el('select',{onchange:e=>f(e.target.value)},...opts.map(([
 const act=(t,f,primary)=>{const b=btn(t,f);if(primary)b.classList.add('on');return b};
 const TABS=[
  ['gor','🎨 Görünüm',b=>{
-   b.append(row('Tema ve renkler',act('Tema panelini aç',()=>{closeKd();setTimeout(()=>(fnOf('Gorunum',/Kişiselleştir/)||(()=>{}))(),60)},1),'Hazır temalar, özel renk, yazı tipi, kenar yuvarlaklığı'));
-   b.append(row('Sıradaki temaya geç',act('Tema değiştir',()=>$('#bTheme')&&$('#bTheme').click())));
-   b.append(row('Bağlantı önizlemesi',chk(L().prev!==false,v=>{L().prev=v;save();try{applyLook()}catch(e){}}),'Web bağlantı kartlarında görsel önizleme'));
+   const old=document.getElementById('lookp');if(old)old.remove();
+   try{openLook()}catch(e){}
+   const p=document.getElementById('lookp');
+   if(p){p.style.cssText='position:static;width:auto;max-height:none;box-shadow:none;border:0;padding:0;background:transparent;right:auto;top:auto';b.append(p)}
    b.append(row('Liste görünümü',sel([['min','Minimal'],['det','Ayrıntılı'],['takvim','Takvim']],S.ui.list||'min',v=>{S.ui.list=v;save();show()})));
    b.append(row('Odak modu',act('Aç / kapat',()=>{closeKd();document.body.classList.toggle('focus')}),'Menüleri gizleyip yalnız yazıya odaklanır'));
  }],
  ['ik','✨ Simgeler',b=>{
-   b.append(row('Simge merkezi',act('Simge merkezini aç',go('Sistem',/Simge kütüphanesi/),1),'2000+ simge, 9 stil (çizgi, karalama, rozet, emoji…), her menü simgesini tek tek değiştir'));
+   const h=el('div');b.append(h);try{iconCenter(h)}catch(e){b.append(el('p',{textContent:'Simge merkezi açılamadı: '+e.message}))}
  }],
  ['duz','🧩 Düzen',b=>{
    b.append(row('Alt panel',chk(!S.ui.off.dock,()=>{toggleMod('dock')}),'Görevler / Ekler / Koleksiyon şeridi'));
@@ -44,7 +45,8 @@ const TABS=[
    b.append(row('Yapay zekâ anahtarı',act('Ayarla…',go('Sistem',/Yapay zekâ/)),'İsteğe bağlı'));
    b.append(row('Sağ tık · Tarayıcı eklentisi · Pano',act('Aç…',go('Sistem',/Sağ tık/))));
    b.append(row('Uygulamayı yükle',act('Telefona / bilgisayara yükle',go('Sistem',/Uygulamayı/))));
-   b.append(row('Kullanılan sürüm',el('span',{textContent:'Kalemlik 1.12.1',style:'color:var(--muted)'})));
+   if(typeof host!=='undefined'&&host)b.append(row('Masaüstü iğnesi',act('Kişiselleştir…',()=>{closeKd();post({type:'pinStyle'})})));
+   b.append(row('Kullanılan sürüm',el('span',{textContent:'Kalemlik 1.12.2',style:'color:var(--muted)'})));
  }]];
 let curTab='gor';
 function openSettings(tab){if(tab)curTab=tab;
@@ -61,16 +63,4 @@ MENUS['Sistem']=()=>{const keep=/Bu notu şablon|Bu notu hatırlat|Parola ile|Ki
 function head(){['bLook','bTheme','bBackup','bRestore'].forEach(id=>{const b=document.getElementById(id);if(b)b.style.display='none'});
  if(!document.getElementById('bSettings')){const ref=document.getElementById('bLook')||document.getElementById('bSticky');const b=btn('⚙ Ayarlar',()=>openSettings(),'Ayarlar');b.id='bSettings';if(ref&&ref.parentNode)ref.parentNode.insertBefore(b,ref);else document.querySelector('header').append(b)}}
 head();
-// --- ajanda: piyasa şeridi ---
-document.head.append(el('style',{textContent:'#mkstrip{display:flex;gap:8px;overflow-x:auto;padding:6px 2px 10px;margin:0}#mkstrip .mc{flex:none;min-width:112px;padding:8px 12px;border-radius:12px;background:var(--panel);border:1px solid var(--line);cursor:pointer;margin:0;display:block;text-align:left}#mkstrip .mc b{display:block;font-size:11px;color:var(--muted);font-weight:600}#mkstrip .mc span{font-size:15px;font-weight:700}#mkstrip .up{color:#2B8A3E}#mkstrip .dn{color:#C92A2A}'}));
-{const o=renderAgenda;renderAgenda=function(){o.apply(this,arguments);try{
-  const t=document.querySelector('#agenda .tools');if(!t)return;
-  t.querySelectorAll('[data-fx]').forEach(b=>{b.textContent='📈 Piyasa';b.title='Döviz, altın, kripto paneli'});
-  document.getElementById('mkstrip')?.remove();
-  const m=MK();const items=[...m.items].sort((a,b)=>(b.fav?1:0)-(a.fav?1:0)).slice(0,8);if(!items.length)return;
-  const s=el('div',{id:'mkstrip',title:'Piyasa paneli'});
-  items.forEach(i=>{const ch=mkChange(i);s.append(el('button',{className:'mc',onclick:()=>marketScreen()},el('b',{textContent:(i.fav?'★ ':'')+mkLabel(i)}),el('span',{textContent:mkFmt(i.last,i)}),el('small',{className:ch==null?'':ch>=0?'up':'dn',style:'display:block',textContent:ch==null?'':(ch>=0?'▲ ':'▼ ')+Math.abs(ch).toFixed(2)+'%'})))});
-  t.parentNode.insertBefore(s,t.nextSibling);
-  if(window.mkAuto)mkAuto();
- }catch(e){}}}
 })();

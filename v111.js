@@ -7,7 +7,8 @@ const b64u=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-')
 const rnd=n=>b64u(crypto.getRandomValues(new Uint8Array(n)));
 const isHost=!!(window.chrome&&window.chrome.webview);
 let pend=null,busy=false,dirty=false,lastErr='',endAt=0;
-const setStatus=t=>{const s=document.getElementById('gstat');if(s)s.textContent=t};
+const setStatus=t=>{const s=document.getElementById('gstat');if(s)s.textContent=t;const b=document.getElementById('bSync');if(b){b.title=t;b.textContent=/^⚠/.test(t)?'☁ ⚠':/Eşitleniyor/.test(t)?'☁ …':/^✓/.test(t)?'☁ ✓':'☁ Eşitle';b.style.color=/^⚠/.test(t)?'#ff8080':''}};
+document.addEventListener('DOMContentLoaded',()=>{const h=document.querySelector('header');if(!h||document.getElementById('bSync'))return;const b=document.createElement('button');b.id='bSync';b.textContent='☁ Eşitle';b.title='Google ile eşitle';b.onclick=()=>{if(!G().on){gSettings();return}syncNow(true)};const ref=document.getElementById('bSticky');ref?h.insertBefore(b,ref):h.append(b)});
 
 function loadGIS(){return new Promise((ok,no)=>{if(window.google&&google.accounts&&google.accounts.oauth2)return ok();const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.onload=ok;s.onerror=()=>no(new Error('Google giriş kütüphanesi yüklenemedi (internet?)'));document.head.append(s)})}
 async function tokenPost(params){const g=G();if(g.secret)params.client_secret=g.secret;const r=await fetch('https://oauth2.googleapis.com/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(params)});const j=await r.json();if(!r.ok)throw new Error(j.error_description||j.error||'Token alınamadı');return j}
@@ -119,7 +120,8 @@ async function syncNow(interactive){
   const vm=view.mode,vp=view.page,vh=(page&&page()||{}).html,vik=JSON.stringify(S.ikset||null);
   let stick=false;if(f){const rem=await (await api('https://www.googleapis.com/drive/v3/files/'+f.id+'?alt=media')).json();const m=merge(S,rem);changed=m.changed;stick=m.stick}
   if(stick&&isHost)post({type:'setStickies',list:S.stickies});
-  g.fileId=await upload(f&&f.id,payload());g.last=Date.now();lastErr='';snapBase();chip(false);
+  const nz=o=>{const c=Object.assign({},o);delete c.ui;delete c.syncAt;return JSON.stringify(c)};
+  g.fileId=await upload(f&&f.id,payload());g.last=Date.now();lastErr='';snapBase();chip(false);try{const m=await (await api('https://www.googleapis.com/drive/v3/files/'+g.fileId+'?fields=modifiedTime')).json();g.rmt=m.modifiedTime}catch(e){}
   if(changed){write();setStatus('✓ Eşitlendi, yeni veriler alındı · '+new Date(g.last).toLocaleTimeString('tr-TR'));liveRefresh(vm,vp,vh,vik);toast('☁ Eşitlendi: yeni veriler alındı')}
   else{save();setStatus('✓ Eşitlendi · '+new Date(g.last).toLocaleTimeString('tr-TR'))}
  }catch(e){lastErr=e.message;dirty=true;setStatus('⚠ '+e.message);if(interactive)toast('Senkron: '+e.message);else chip(true)}
@@ -169,7 +171,11 @@ window.gSettings=gSettings;window.gSyncNow=()=>syncNow(true);window.gShare=share
 {const o=MENUS['Sistem'];MENUS['Sistem']=()=>[...o(),null,['☁ Google senkron ayarları',gSettings],['🔄 Şimdi eşitle',()=>{if(!G().on){gSettings();return}syncNow(true)}],['🔗 Bu notu Drive’da paylaş',shareCurrent]]}
 
 // --- otomatik ---
-{const ow=write;write=function(){ow.apply(this,arguments);if(G().on&&G().auto!==false&&!busy&&Date.now()-endAt>3000)dirty=true}}
+let tp=null;const kick=()=>{clearTimeout(tp);tp=setTimeout(()=>{if(navigator.onLine&&G().on&&G().auto!==false){if(busy)kick();else syncNow(false)}},3000)};
+{const ow=write;write=function(){ow.apply(this,arguments);if(G().on&&G().auto!==false&&!busy&&Date.now()-endAt>400){dirty=true;kick()}}}
+async function poll(){if(busy||dirty||!navigator.onLine||document.visibilityState!=='visible'||!G().on||G().auto===false||!G().fileId)return;
+ try{const m=await (await api('https://www.googleapis.com/drive/v3/files/'+G().fileId+'?fields=modifiedTime')).json();if(m&&m.modifiedTime&&m.modifiedTime!==G().rmt)syncNow(false)}catch(e){}}
+setInterval(poll,20000);
 setInterval(()=>{if(dirty&&!busy&&navigator.onLine&&G().on&&G().auto!==false)syncNow(false)},15000);
 setInterval(()=>{if(!busy&&!dirty&&document.visibilityState==='visible'&&navigator.onLine&&G().on&&G().auto!==false)syncNow(false)},120000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&dirty&&!busy&&navigator.onLine&&G().on&&G().auto!==false)syncNow(false)});

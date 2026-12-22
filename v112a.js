@@ -45,8 +45,12 @@ function swatches(cur,onpick){const w=el('div',{style:'display:flex;flex-wrap:wr
  mk('','Varsayılan','linear-gradient(135deg,#888,#ddd)');PAL.forEach(c=>mk(c,c,c));mk('rainbow','Her simge ayrı renk','conic-gradient(#E8590C,#F08C00,#2F9E6E,#2F5BD0,#7048E8,#E8590C)');
  w.append(el('input',{type:'color',value:/^#/.test(cur||'')?cur:'#2F5BD0',title:'Özel renk',oninput:e=>onpick(e.target.value),style:'width:34px;height:28px;padding:0;margin:0'}));return w}
 function tile(n,o,K,click,label){const b=el('button',{title:label||n,style:'display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 4px;margin:0;width:78px;height:70px;font-size:10px;overflow:hidden',onclick:click});const s=el('span',{style:'display:inline-flex;font-size:26px'});s.innerHTML=wrap(n,o,K).replace('class="ic','class="ic" style="width:26px;height:26px" data-x="');b.append(s,el('span',{textContent:label||n,style:'max-width:72px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis'}));return b}
-function applyAndReload(){K().t=Date.now();save();try{closeKd()}catch(e){}setTimeout(()=>{try{refreshIcons()}catch(e){}iconCenter()},40)}
+let curT=null,inEdit=false;
+function applyAndReload(){K().t=Date.now();save();const t=curT;
+ if(inEdit){inEdit=false;try{closeKd()}catch(e){}setTimeout(()=>{try{refreshIcons()}catch(e){}},60);return}
+ setTimeout(()=>{try{refreshIcons()}catch(e){}if(t&&t.isConnected)iconCenter(t);else if(!t){try{closeKd()}catch(e){}iconCenter()}},40)}
 async function editIcon(n){
+ if(curT){inEdit=true;window.__ret=()=>{inEdit=false;if(typeof openSettings==='function')openSettings('ik')}}
  const k=K(),cur=Object.assign({},k.o[n]||{});await loadLU();
  kd(d=>{
   d.style.maxWidth='760px';d.style.width='94vw';
@@ -64,10 +68,10 @@ async function editIcon(n){
   upd();showLU();
  });
 }
-async function iconCenter(){
- await loadLU();const k=K();
- kd(d=>{
-  d.style.maxWidth='860px';d.style.width='95vw';d.style.maxHeight='90vh';d.style.overflow='auto';
+async function iconCenter(target){
+ await loadLU();const k=K();curT=target||null;if(target)target.textContent='';
+ (target?(f=>f(target)):kd)(d=>{
+  if(!target){d.style.maxWidth='860px';d.style.width='95vw';d.style.maxHeight='90vh';d.style.overflow='auto'}
   d.append(el('h3',{textContent:'🎨 Simge kütüphanesi ve kişiselleştirme'}),el('p',{style:'font-size:12px;color:var(--mut)',textContent:`${Object.keys(LU.i).length} simge hazır. Genel stili seçin, rengi belirleyin, sonra isterseniz tek tek simgeleri değiştirin. Değişiklikler anında uygulanır.`}));
   d.append(el('div',{textContent:'Genel stil',style:'font-weight:700;margin-top:6px'}));
   const sg=el('div',{style:'display:flex;flex-wrap:wrap;gap:8px;margin:6px 0'});
@@ -78,7 +82,7 @@ async function iconCenter(){
   const f=el('input',{placeholder:'Menüdeki simgelerde ara…',style:'width:100%'}),grid=el('div',{style:'display:flex;flex-wrap:wrap;gap:6px;margin-top:6px'});
   const rev={};Object.entries(MAP).forEach(([t,n])=>{(rev[n]=rev[n]||[]).push(t)});
   const draw=()=>{grid.textContent='';const w=f.value.toLowerCase();Object.keys(IK).filter(n=>!w||n.includes(w)||(rev[n]||[]).join(' ').toLowerCase().includes(w)).forEach(n=>grid.append(tile(n,k.o[n],k,()=>editIcon(n),((rev[n]||[])[0]||n).slice(0,14)+(k.o[n]?' ✎':''))))};f.oninput=draw;draw();
-  d.append(f,grid,el('div',{className:'acts',style:'margin-top:12px'},btn('Tümünü sıfırla',()=>{if(confirm('Tüm simge ayarları sıfırlansın mı?')){S.ikset={t:Date.now()};applyAndReload()}}),btn('Kapat',closeKd)));
+  d.append(f,grid,el('div',{className:'acts',style:'margin-top:12px'},btn('Tümünü sıfırla',()=>{if(confirm('Tüm simge ayarları sıfırlansın mı?')){S.ikset={t:Date.now()};applyAndReload()}}),target?'':btn('Kapat',closeKd)));
  });
 }
 window.iconCenter=iconCenter;
