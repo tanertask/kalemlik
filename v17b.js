@@ -53,9 +53,10 @@ function lbar(){const l=$('#list');l.querySelector('.selbar2')?.remove();l.query
  [...l.querySelectorAll('.cards>*')].forEach(x=>{if(x._pid&&LSEL.has(x._pid))x.classList.add('lsel')});
  const b=el('div',{className:'selbar2'},el('b',{textContent:LSEL.size+' seçili'}));const bt=(t,f)=>b.append(el('button',{textContent:t,onclick:f}));
  bt('Tümü',()=>{[...l.querySelectorAll('.cards>*')].forEach(x=>x._pid&&LSEL.add(x._pid));lbar()});
- bt('Taşı',()=>choose('Hangi deftere?',S.notebooks.map(n=>[n.name,()=>{S.pages.forEach(p=>{if(LSEL.has(p.id))p.nb=n.id});save();lsOff();toast('Taşındı.')}])));
+ bt('Klasöre ekle',()=>choose('Hangi klasöre?',S.notebooks.map(n=>[n.name,()=>{S.pages.forEach(p=>{if(LSEL.has(p.id))p.nb=n.id});save();lsOff();toast('Taşındı.')}])));
  bt('Arşivle',()=>{S.pages.forEach(p=>{if(LSEL.has(p.id))p.archived=true});save();lsOff();toast('Arşive taşındı.')});
- bt('Favori',()=>{S.pages.forEach(p=>{if(LSEL.has(p.id))p.fav=true});save();lsOff()});
+ bt('İşaretle',()=>{const all=S.pages.filter(p=>LSEL.has(p.id)).every(p=>p.fav);S.pages.forEach(p=>{if(LSEL.has(p.id))p.fav=!all});save();lsOff()});
+ bt('Grupla',async()=>{const t=await ask('Grup etiketi (# olmadan)');if(!t)return;const tg=t.replace(/#/g,'').trim();if(!tg)return;S.pages.forEach(p=>{if(LSEL.has(p.id)){p.tags=((p.tags||'')+' '+tg).trim();p.updated=Date.now()}});save();lsOff();toast('Gruplandı: #'+tg)});
  bt('Sil',()=>{if(!LSEL.size||!confirm(LSEL.size+' not çöp kutusuna taşınsın mı?'))return;S.pages.forEach(p=>{if(LSEL.has(p.id)){p.deleted=true;p.updated=Date.now()}});save();lsOff();toast('Silindi.')});
  bt('Vazgeç',lsOff);l.prepend(b)}
 function lsOff(){lsOn=false;LSEL.clear();renderList();show()}

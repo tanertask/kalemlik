@@ -1,3 +1,4 @@
+window.pidTag=(id,e)=>(e.dataset.pid=id,e);
 'use strict';
 // ================= 1.5: yeni arayüz ve özellikler (mevcut bölümlerin üzerine katman) =================
 document.head.append(el('style',{textContent:`
@@ -237,7 +238,7 @@ let listMonth=new Date();
 function card(p){const src=!p.enc&&coverOf(p);
  const thumb=src?el('img',{className:'thumb',src,alt:''}):el('div',{className:'thumb',style:'background:'+hue(p.nb+titleOf(p)),textContent:p.enc?'🔒':titleOf(p)[0].toLocaleUpperCase('tr')});
  const d=new Date(view.filter==='time'?p.created:p.updated),same=dayKey(d)===dayKey(new Date());
- return el('div',{className:'card'+(p.id===view.page?' on':''),onclick:()=>openPage(p.id)},thumb,el('div',{},el('b',{textContent:(p.fav?'★ ':'')+titleOf(p)}),el('p',{textContent:textOf(p).trim().slice(0,90)}),el('small',{textContent:same?d.toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'}):d.toLocaleDateString('tr-TR',{day:'numeric',month:'long'})})))}
+ return window.pidTag(p.id,el('div',{className:'card'+(p.id===view.page?' on':''),onclick:()=>openPage(p.id)},thumb,el('div',{},el('b',{textContent:(p.fav?'★ ':'')+titleOf(p)}),el('p',{textContent:textOf(p).trim().slice(0,90)}),el('small',{textContent:same?d.toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'}):d.toLocaleDateString('tr-TR',{day:'numeric',month:'long'})}))))}
 function miniCal(month,onDay,marks,selected){const y=month.getFullYear(),m=month.getMonth(),g=el('div',{className:'mini'});
  ['Pt','Sa','Ça','Pe','Cu','Ct','Pz'].forEach(n=>g.append(el('span',{textContent:n})));
  for(let i=(new Date(y,m,1).getDay()+6)%7;i>0;i--)g.append(el('span'));

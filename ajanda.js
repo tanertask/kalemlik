@@ -251,7 +251,7 @@ cv.addEventListener('dblclick',async e=>{const s=imageAt(e);if(!s)return;const r
 function resizeSelected(k){if(!selected){toast('Önce “Seç / Taşı” ile bir öğe seçin.');return}const [x,y]=selected.pts[0];selected.pts.forEach(p=>{p[0]=Math.round(x+(p[0]-x)*k);p[1]=Math.round(y+(p[1]-y)*k)});touch();paint();outline()}
 $('#drawbar').append(btn('Resim ekle',async()=>{const i=await pickImage();if(i)placeImage(i)}),btn('Büyült',()=>resizeSelected(1.2)),btn('Küçült',()=>resizeSelected(1/1.2)));
 // Panodan yapıştırılan resim: açık bölüme eklenir
-document.addEventListener('paste',async e=>{const f=[...e.clipboardData?.files||[]].find(f=>f.type.startsWith('image/'));if(!f||$('#paint').open)return;e.preventDefault();const src=await shrink(f);
+document.addEventListener('paste',async e=>{const f=[...e.clipboardData?.files||[]].find(f=>f.type.startsWith('image/'));if(!f||$('#paint').open)return;e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();const src=await shrink(f);
  if(view.mode==='tuval')placeImage(src);else if(view.mode==='pano'){newNote({hidden:true,img:src});renderCork()}else if(view.mode==='harita'){const m=curMap();(m.nodes.find(n=>n.id===nodeSel)||m.nodes[0]).img=src;save();renderMind()}
  else if(e.target.closest?.('[contenteditable=true]')){document.execCommand('insertHTML',false,`<img src="${src}" alt="" style="width:360px">`)}},true);
 

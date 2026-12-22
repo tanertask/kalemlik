@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><title>Yapışkan not</title>
+<style>html,body{margin:0;height:100%;overflow:hidden}body>.kart{border-radius:0}#grip{position:fixed;right:0;bottom:0;width:12px;height:12px;cursor:nwse-resize;z-index:9;background:linear-gradient(135deg,transparent 50%,#0004 50%)}</style></head>
+<body><div id="grip"></div>
+<link rel="stylesheet" href="lib/yazi/yazi.css"><script src="kart-ikon.js"></script><script src="kart.js"></script>
+<script>
+'use strict';
+const host=window.chrome.webview, post=(type,extra={})=>host.postMessage(JSON.stringify({type,...extra}));
+let card=null,note=null,targets={pages:[],current:null};
+const api={
+ change:n=>post('change',{note:n}), add:()=>post('new'), remove:()=>post('delete'), hide:()=>post('hide'),
+ send:(n,key)=>post('send',{key,note:n}), editImage:()=>post('editImage'), targets:()=>targets,
+ pinned:n=>n.top!==false, pinTitle:n=>n.top!==false?'Her zaman üstte (açık)':'Her zaman üstte (kapalı)',
+ pin:n=>{n.top=n.top===false;post('change',{note:n})}, drag:()=>post('drag'), message:t=>card.say(t)};
+document.getElementById('grip').onmousedown=e=>{e.preventDefault();post('resize')};
+host.addEventListener('message',e=>{const m=e.data;
+ if(m.type==='note'){if(card)card.update(m.note);else{note=m.note;card=kartOlustur(note,api);document.body.append(card.el);if(!note.text)card.focusFirst()}}
+ if(m.type==='targets')targets={pages:m.pages||[],current:m.current||null};
+ if(m.type==='toast'&&card)card.say(m.text);
+});
+post('ready');
+</script></body></html>

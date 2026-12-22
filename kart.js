@@ -26,7 +26,7 @@ const KART_EMOJI='😀 😂 😊 😍 🤔 😎 🥳 👍 👏 🙏 💪 👀 �
 .kart .ktext:empty::before{content:attr(data-ph);opacity:.45}
 .kart .kline.doing .kbox{background:linear-gradient(90deg,#2A2F45 50%,#ffffff70 50%);border-color:#2A2F45}.kart .kline.doing .ktext{font-weight:600}
 .kart .kline.on .ktext{text-decoration:line-through;opacity:.5}
-.kart .kline.title .ktext{font-size:19px;font-weight:700;line-height:1.3}
+.kart .kline.title .ktext{font-size:23px;font-weight:800;line-height:1.25;letter-spacing:-.2px}.kart .kline.title{padding-bottom:5px;margin-bottom:3px;border-bottom:2px solid #00000026}.kart .kline.sub .ktext{font-size:14px;font-weight:600;font-style:italic;opacity:.68;line-height:1.35;padding-bottom:3px}.kart .kline.sub{margin-bottom:6px}
 .kart .kadd{margin:4px 0;padding:3px 8px 3px 2px;font-size:13px;opacity:.65}
 .kpop.fontp{max-height:300px;overflow:auto;min-width:210px}.kpop.fontp button{font-size:15px}.kpop .caserow{display:flex;gap:4px;padding:2px 6px}.kpop .caserow button{justify-content:center;padding:5px 4px;font-size:12.5px;flex:1;width:auto}
 .kart .kmeta{display:flex;align-items:center;gap:6px;padding:0 14px 4px;font-size:11.5px;opacity:.6}
@@ -60,12 +60,12 @@ function kartOlustur(note,api){
  function draw(){
   body.textContent='';
   if(note.img){const i=h('img','kimg');i.src=note.img;i.alt='';i.title='Üzerine çizmek için tıklayın';i.onclick=()=>api.editImage(note);body.append(i)}
-  rows.forEach((r,i)=>{const line=h('div','kline'+(r.on?' on':r.doing?' doing':'')+(i===0&&!r.todo?' title':''));
+  rows.forEach((r,i)=>{const line=h('div','kline'+(r.on?' on':r.doing?' doing':'')+(i===0&&!r.todo?' title':i===1&&!r.todo&&!rows[0].todo?' sub':''));
    if(r.todo){const box=h('span','kbox',ic('check'));box.setAttribute('role','checkbox');box.setAttribute('aria-checked',r.on?'true':r.doing?'mixed':'false');box.tabIndex=0;
     box.title='Yapılacak → Yapılıyor → Yapıldı (Shift: geri)';
     box.onclick=e=>{const st=r.on?2:r.doing?1:0,nx=(st+(e&&e.shiftKey?2:1))%3;r.on=nx===2;r.doing=nx===1;line.classList.toggle('on',r.on);line.classList.toggle('doing',r.doing);box.setAttribute('aria-checked',r.on?'true':r.doing?'mixed':'false');changed()};
     box.onkeydown=e=>{if(e.key===' '){e.preventDefault();box.onclick(e)}};line.append(box)}
-   const t=h('div','ktext',r.text);t.contentEditable='plaintext-only';t.dataset.ph=r.todo?'Yapılacak…':i?'':'Başlık veya not…';
+   const t=h('div','ktext',r.text);t.contentEditable='plaintext-only';t.dataset.ph=r.todo?'Yapılacak…':i===1?'Alt başlık…':i?'':'Başlık…';
    t.onfocus=()=>focusAt=i;
    t.oninput=()=>{r.text=t.textContent.replace(/\n/g,' ');changed()};
    t.onkeydown=e=>{const s=getSelection(),range=s.rangeCount?s.getRangeAt(0):null;

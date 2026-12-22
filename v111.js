@@ -70,6 +70,7 @@ function merge(loc,rem){
   if(k==='ui'||k==='v'||k==='syncAt')continue;
   const a=loc[k],b=rem[k];
   if(a===undefined&&b!==undefined){loc[k]=b;changed=true;if(k==='stickies')stick=true;continue}
+  if(k==='ikset'&&b&&(!a||(b.t||0)>(a.t||0))){loc[k]=b;changed=true;continue}
   const la=Array.isArray(a)?a:[],ra=Array.isArray(b)?b:[];
   if((isList(la)||la.length===0)&&(isList(ra)||ra.length===0)&&(la.length||ra.length)&&(Array.isArray(a)||a===undefined)){
    const r=mergeList(la,ra,g.base[k]);

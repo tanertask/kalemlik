@@ -165,7 +165,7 @@ window.openLibItem=function(id){setMode('kutuphane');const it=S.lib.find(x=>x.id
 function libColor(it){return hueC(it.url||it.title)}
 function hueC(s){let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))%360;return`hsl(${h} 55% 48%)`}
 function libFiltered(){const V=S.ui.libView,q=low(V.q||'');return S.lib.filter(i=>(V.type==='hepsi'||(V.type==='baglanti'?i.type==='link':i.type==='image'))&&(!V.folder||i.folder===V.folder)&&(!V.tag||String(i.tags).split(/[\s,]+/).includes(V.tag))&&(!q||low(i.title+' '+i.url+' '+i.desc+' '+i.tags).includes(q)||(view.q&&false))).sort((a,b)=>b.added-a.added)}
-window.renderLibrary=function(){const root=$('#library');const sy=root.scrollTop;root.textContent='';const V=S.ui.libView;if(view.q&&V.q!==view.q&&!V._own){V.q=view.q}
+window.libFiltered=libFiltered;window.renderLibrary=function(){const root=$('#library');const sy=root.scrollTop;root.textContent='';const V=S.ui.libView;if(view.q&&V.q!==view.q&&!V._own){V.q=view.q}
  const tags=[...new Set(S.lib.flatMap(i=>String(i.tags).split(/[\s,]+/).filter(Boolean)))];
  const q=el('input',{type:'search',placeholder:'Koleksiyonda ara…',value:V.q||'',oninput:e=>{V.q=e.target.value;V._own=1;draw()}});
  const chip=(k,n)=>{const b=el('button',{className:'chipb'+(V.type===k?' on':''),textContent:n,onclick:()=>{V.type=k;save();renderLibrary()}});return b};
