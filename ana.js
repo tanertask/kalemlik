@@ -164,7 +164,7 @@ window.openLibItem=function(id){setMode('kutuphane');const it=S.lib.find(x=>x.id
 // ---------- koleksiyon ekranı ----------
 function libColor(it){return hueC(it.url||it.title)}
 function hueC(s){let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))%360;return`hsl(${h} 55% 48%)`}
-function libFiltered(){const V=S.ui.libView,q=low(V.q||'');return S.lib.filter(i=>(V.type==='hepsi'||(V.type==='baglanti'?i.type==='link':i.type==='image'))&&(!V.folder||i.folder===V.folder)&&(!V.tag||String(i.tags).split(/[\s,]+/).includes(V.tag))&&(!q||low(i.title+' '+i.url+' '+i.desc+' '+i.tags).includes(q)||(view.q&&false))).sort((a,b)=>b.added-a.added)}
+function libFiltered(){const V=S.ui.libView,q=low(V.q||'');return S.lib.filter(i=>(V.type==='hepsi'||(V.type==='baglanti'?i.type==='link':i.type==='image'))&&(V.q||V.tag?(!V.path||(i.folder||'')===V.path||(i.folder||'').startsWith(V.path+'/')):((i.folder||'')===(V.path||'')))&&(!V.tag||String(i.tags).split(/[\s,]+/).includes(V.tag))&&(!q||low(i.title+' '+i.url+' '+i.desc+' '+i.tags).includes(q)||(view.q&&false))).sort((a,b)=>b.added-a.added)}
 window.libFiltered=libFiltered;window.renderLibrary=function(){const root=$('#library');const sy=root.scrollTop;root.textContent='';const V=S.ui.libView;if(view.q&&V.q!==view.q&&!V._own){V.q=view.q}
  const tags=[...new Set(S.lib.flatMap(i=>String(i.tags).split(/[\s,]+/).filter(Boolean)))];
  const q=el('input',{type:'search',placeholder:'Koleksiyonda ara…',value:V.q||'',oninput:e=>{V.q=e.target.value;V._own=1;draw()}});
@@ -188,7 +188,7 @@ function extHelp(){kd(d=>{d.append(el('h3',{textContent:'Tarayıcıda sağ tık:
  el('ol',{},el('li',{innerHTML:'Adres çubuğuna <b>edge://extensions</b> (Chrome için <b>chrome://extensions</b>) yazın.'}),el('li',{textContent:'Sağ üstteki “Geliştirici modu”nu açın.'}),el('li',{textContent:'“Paketlenmemiş öğe yükle” deyip Tarayici-Eklentisi klasörünü seçin.'}),el('li',{textContent:'Artık bir sayfada, bağlantıda ya da görselde sağ tıklayıp “Kalemlik’e kaydet” diyebilirsiniz.'})),
  el('p',{style:'color:var(--muted)',textContent:'Kalemlik masaüstü uygulamasının çalışıyor olması gerekir (saatin yanında simge olarak durması yeter). Kayıt yalnızca bu bilgisayarın içinde kalır.'}),
  el('div',{className:'acts'},btn('Kapat',closeKd)))})}
-function editLib(it){kd(d=>{d.append(el('h3',{textContent:it.type==='image'?'Görsel':'Bağlantı'}));
+window.editLib=editLib;function editLib(it){kd(d=>{d.append(el('h3',{textContent:it.type==='image'?'Görsel':'Bağlantı'}));
  if(it.img)d.append(el('img',{className:'big',src:it.img,alt:''}));
  const t=fld(d,'Başlık',el('input',{value:it.title})),u=it.type==='link'?fld(d,'Adres',el('input',{value:it.url})):null,ds=fld(d,'Açıklama / not',el('textarea',{rows:3,value:it.desc||''})),tg=fld(d,'Etiketler (boşlukla)',el('input',{value:it.tags||''}));
  const fs=fld(d,'Klasör',el('select',{},el('option',{value:'',textContent:'(klasörsüz)'}),...S.libFolders.map(f=>el('option',{value:f,textContent:f,selected:f===it.folder}))));
