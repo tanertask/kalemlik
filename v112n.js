@@ -1,6 +1,6 @@
 // 1.12.2: sürüm, son konumu hatırlama, silinenler kutusu, ajandada Piyasa düğmesi
 (function(){
-const VER='1.12.2';window.KVER=VER;
+const VER='1.13';window.KVER=VER;
 // --- sürüm rozeti ---
 {const b=document.querySelector('header b');if(b)b.title='Kalemlik '+VER;document.title='Kalemlik '+VER}
 // --- kd kapanınca dönüş işlevi ---

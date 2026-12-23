@@ -41,12 +41,14 @@ const TABS=[
    b.append(row('Takvim (.ics)',el('span',{},act('Dışa aktar',go('Sistem',/Takvimi dışa/)),' ',act('İçe aktar',go('Sistem',/Takvim içe/)))));
    b.append(row('Çöp kutusu',el('span',{},act('Çöp kutusunu göster',()=>{closeKd();view.filter='trash';if(!['yazi','belge','tuval'].includes(view.mode))setMode('yazi');show();renderList()}),' ',act('Boşalt',go('Sistem',/Çöp kutusunu boşalt/))),'Silinen notlar burada geri yüklenebilir'));
  }],
+ ['dil','🌐 Dil',b=>{window.__renderLang&&window.__renderLang(b)}],
+ ['rap','🧪 Test raporu',b=>{window.__renderReport&&window.__renderReport(b)}],
  ['gel','🛠 Gelişmiş',b=>{
    b.append(row('Yapay zekâ anahtarı',act('Ayarla…',go('Sistem',/Yapay zekâ/)),'İsteğe bağlı'));
    b.append(row('Sağ tık · Tarayıcı eklentisi · Pano',act('Aç…',go('Sistem',/Sağ tık/))));
    b.append(row('Uygulamayı yükle',act('Telefona / bilgisayara yükle',go('Sistem',/Uygulamayı/))));
    if(typeof host!=='undefined'&&host)b.append(row('Masaüstü iğnesi',act('Kişiselleştir…',()=>{closeKd();post({type:'pinStyle'})})));
-   b.append(row('Kullanılan sürüm',el('span',{textContent:'Kalemlik 1.12.2',style:'color:var(--muted)'})));
+   b.append(row('Kullanılan sürüm',el('span',{textContent:'Kalemlik 1.13',style:'color:var(--muted)'})));
  }]];
 let curTab='gor';
 function openSettings(tab){if(tab)curTab=tab;

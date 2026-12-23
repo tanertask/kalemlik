@@ -127,5 +127,5 @@ function kartOlustur(note,api){
  if(!KI.type)KI.type='<polyline points="4 7 4 4 20 4 20 7"/><line x1="9" y1="20" x2="15" y2="20"/><line x1="12" y1="4" x2="12" y2="20"/>';rows=parse(note.text);paint();applyFont();draw();
  return{el:root,say(text){root.querySelector('.kmsg')?.remove();const m=h('div','kmsg',text);root.append(m);setTimeout(()=>m.remove(),2600)},
   focusFirst(){focus(rows.length-1)},
-  update(next){const typing=body.contains(document.activeElement);const same=next.text===note.text&&next.img===note.img&&next.sticker===note.sticker;const colorOnly=note.color!==next.color;note=Object.assign(note,next,typing?{text:note.text}:{});paint();applyFont();if(!same&&!typing){rows=parse(note.text);draw()}}};
+  update(next){if(['text','img','sticker','color','font'].every(k=>(next[k]||'')===(note[k]||'')))return;const typing=body.contains(document.activeElement);const same=next.text===note.text&&next.img===note.img&&next.sticker===note.sticker;const colorOnly=note.color!==next.color;note=Object.assign(note,next,typing?{text:note.text}:{});paint();applyFont();if(!same&&!typing){rows=parse(note.text);draw()}}};
 }

@@ -221,7 +221,7 @@ renderSide=function(){const s=$('#side');s.textContent='';const all=active();
  const writing=view.mode==='yazi'||view.mode==='belge'||view.mode==='tuval';
  const f=(label,color,key,count)=>nav(label,color,writing&&view.filter===key,()=>{if(MODES[view.mode]||view.mode==='gorev')view.mode='yazi';pick(key)},count);
  s.append(el('div',{style:'height:8px'}));
- f('Tüm notlar','#5468E7','all',all.length);f('Hızlı notlar','#E8A100','quick',all.filter(FILTERS.quick).length);
+ f('Tüm notlar','#5468E7','all',all.length);f('#hızlı etiketli','#E8A100','quick',all.filter(FILTERS.quick).length);
  f('Bugünün işleri','#2B8A3E','today');
  nav('Takvim','#2F5BD0',view.mode==='ajanda',()=>{agView='ay';setMode('ajanda')});
  f('Hatırlatmalar','#C92A2A','reminders',all.filter(hasRem).length);f('Zaman çizgisi','#7048E8','time');
