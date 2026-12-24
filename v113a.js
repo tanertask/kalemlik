@@ -36,12 +36,9 @@ body.belge.hizli #links{margin-top:34px}
  svg=function(n){const h=old(n);if(has(h)||!LU)return h;const k=LU[n]||LU[String(n).replace(/-2$/,'')];return k?`<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-n="${n}" aria-hidden="true">${k}</svg>`:h}}
 // şerit tek satır, yatay kaydırmalı
 document.head.append(el('style',{textContent:`
-#ribbon .rbody{flex-wrap:nowrap!important;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;min-height:44px}
-#ribbon .rbody>*{flex:none}#ribbon .grp{flex-wrap:nowrap!important}
 #ribbon .rtabs{overflow-x:auto;scrollbar-width:none}#ribbon .rtabs button{white-space:nowrap;flex:none}#ribbon .rtabs .stat{white-space:nowrap}
 #ribbon .rbody .cl:first-child{font-size:11px;opacity:.7}
 `}));
-$('#ribbon').addEventListener('wheel',e=>{const b=e.target.closest('.rbody');if(b&&Math.abs(e.deltaY)>Math.abs(e.deltaX)){b.scrollLeft+=e.deltaY;e.preventDefault()}},{passive:false});
 // Başlık: bölüm düğmesi
 {const b=$('#modes [data-mode=belge]');if(b){b.textContent='Belge';b.title='Notlar ve belgeler: serbest akış ya da A4 sayfa düzeni'}}
 })();

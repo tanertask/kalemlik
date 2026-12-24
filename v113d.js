@@ -24,6 +24,7 @@ const CHECKS=[
 ];
 async function runChecks(){const out=[];for(const [n,f] of CHECKS){let r;try{r=await f()}catch(e){r='Hata: '+e.message}out.push({n,ok:r===true||(typeof r==='string'&&/^(Web|Kapalı|Belge açık|Kullanılan|Desteklenmiyor)/.test(r)),r:r===true?'':String(r)})}return out}
 const VERS=[
+ ['1.14','Şerit Word gibi (alt etiketli gruplar, sığmayanlar Diğer menüsünde); boş sayfalar kaydolmaz; kanvas hatası giderildi; otomatik kurtarma'],
  ['1.13','Hızlı Not kaldırıldı (tek tür Belge); Word benzeri şerit; Kıvılcımlar paneli; test raporu; dil paketi (TR/EN); ana sayfa önizleme ve yatay akış'],
  ['1.12.2','Tek Ayarlar penceresi; çöp kutusu geri yükleme; Windows tarzı koleksiyon; hızlı senkron; mobil alt gezinme'],
  ['1.12','Simge kütüphanesi, sayfa arka planları, uzun basarak çoklu seçim, piyasa paneli'],

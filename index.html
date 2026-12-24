@@ -311,15 +311,15 @@ let cur=null;
 const pos=e=>{const r=cv.getBoundingClientRect();return[Math.round(e.clientX-r.left),Math.round(e.clientY-r.top),e.pointerType==='pen'?e.pressure:.5]};
 cv.onpointerdown=e=>{
  const p=page();if(!p||p.deleted||e.button!==0)return;
- if(tool==='text'){const t=prompt('Metin:');if(t){p.strokes.push({tool,color,w:+$('#width').value,pts:[pos(e)],text:t});redo=[];touch();paint()}return}
+ if(tool==='text'){const t=prompt('Metin:');if(t){(p.strokes=p.strokes||[]).push({tool,color,w:+$('#width').value,pts:[pos(e)],text:t});redo=[];touch();paint()}return}
  cv.setPointerCapture(e.pointerId);cur={tool,color,w:+$('#width').value,pts:[pos(e)]};paint(cur);
 };
 cv.onpointermove=e=>{if(!cur)return;if(['pen','mark','erase'].includes(cur.tool))cur.pts.push(pos(e));else cur.pts[1]=pos(e);paint(cur)};
-cv.onpointerup=cv.onpointercancel=()=>{if(!cur)return;page().strokes.push(cur);cur=null;redo=[];touch();paint()};
+cv.onpointerup=cv.onpointercancel=()=>{if(!cur)return;const pp=page();if(!pp){cur=null;return}(pp.strokes=pp.strokes||[]).push(cur);cur=null;redo=[];touch();paint()};
 function setTool(t){tool=t;$$('[data-tool]').forEach(b=>b.classList.toggle('on',b.dataset.tool===t))}
 $$('[data-tool]').forEach(b=>b.onclick=()=>setTool(b.dataset.tool));
 COLORS.forEach((c,i)=>$('#colors').append(el('button',{className:'sw'+(i?'':' on'),style:'background:'+c+';margin-right:5px',title:'Renk',onclick:e=>{color=c;$$('.sw').forEach(x=>x.classList.remove('on'));e.target.classList.add('on')}})));
-$('#bUndo').onclick=()=>{const p=page();if(p.strokes.length){redo.push(p.strokes.pop());touch();paint()}};
+$('#bUndo').onclick=()=>{const p=page();if(p&&p.strokes&&p.strokes.length){redo.push(p.strokes.pop());touch();paint()}};
 $('#bRedo').onclick=()=>{if(redo.length){page().strokes.push(redo.pop());touch();paint()}};
 $('#bGrid').onclick=()=>cv.classList.toggle('plain');
 $('#bClear').onclick=()=>{if(confirm('Bu sayfadaki tüm çizim silinsin mi?')){page().strokes=[];redo=[];touch();paint()}};
@@ -409,32 +409,32 @@ addEventListener('DOMContentLoaded',async()=>{
   ch.postMessage('merhaba')}
 });
 </script>
-<script src="ek.js?v=1.13"></script>
-<script src="kart-ikon.js?v=1.13"></script>
-<script src="kart.js?v=1.13"></script>
-<script src="ajanda.js?v=1.13"></script>
-<script src="yeni.js?v=1.13"></script>
-<script src="look.js?v=1.13"></script>
-<script src="yazi.js?v=1.13"></script>
-<script src="ana.js?v=1.13"></script>
-<script src="proje.js?v=1.13"></script>
-<script src="ikon-paket.js?v=1.13"></script>
-<script src="v17a.js?v=1.13"></script>
-<script src="v17b.js?v=1.13"></script>
-<script src="v17c.js?v=1.13"></script>
-<script src="v17d.js?v=1.13"></script>
-<script src="v17e.js?v=1.13"></script>
-<script src="v17f.js?v=1.13"></script>
-<script src="v17g.js?v=1.13"></script>
-<script src="m2a.js?v=1.13"></script>
-<script src="m2b.js?v=1.13"></script>
-<script src="m2c.js?v=1.13"></script>
-<script src="m2d.js?v=1.13"></script>
-<script src="m2e.js?v=1.13"></script>
-<script src="v19a.js?v=1.13"></script>
-<script src="v19b.js?v=1.13"></script>
-<script src="v19c.js?v=1.13"></script>
-<script src="ikon.js?v=1.13"></script>
-<script src="v110a.js?v=1.13"></script><script src="v110b.js?v=1.13"></script><script src="v110c.js?v=1.13"></script><script src="v110d.js?v=1.13"></script><script src="v111.js?v=1.13"></script><script src="v111m.js?v=1.13"></script><script src="v112a.js?v=1.13"></script><script src="v112b.js?v=1.13"></script><script src="v112c.js?v=1.13"></script><script src="v112d.js?v=1.13"></script><script src="v112e.js?v=1.13"></script><script src="v112f.js?v=1.13"></script><script src="v112g.js?v=1.13"></script><script src="v112h.js?v=1.13"></script><script src="v112m.js?v=1.13"></script><script src="v113a.js?v=1.13"></script><script src="v113s.js?v=1.13"></script><script src="v113b.js?v=1.13"></script><script src="v113c.js?v=1.13"></script><script src="v113d.js?v=1.13"></script><script src="v112n.js?v=1.13"></script><script src="v113e.js?v=1.13"></script>
+<script src="ek.js?v=1.14"></script>
+<script src="kart-ikon.js?v=1.14"></script>
+<script src="kart.js?v=1.14"></script>
+<script src="ajanda.js?v=1.14"></script>
+<script src="yeni.js?v=1.14"></script>
+<script src="look.js?v=1.14"></script>
+<script src="yazi.js?v=1.14"></script>
+<script src="ana.js?v=1.14"></script>
+<script src="proje.js?v=1.14"></script>
+<script src="ikon-paket.js?v=1.14"></script>
+<script src="v17a.js?v=1.14"></script>
+<script src="v17b.js?v=1.14"></script>
+<script src="v17c.js?v=1.14"></script>
+<script src="v17d.js?v=1.14"></script>
+<script src="v17e.js?v=1.14"></script>
+<script src="v17f.js?v=1.14"></script>
+<script src="v17g.js?v=1.14"></script>
+<script src="m2a.js?v=1.14"></script>
+<script src="m2b.js?v=1.14"></script>
+<script src="m2c.js?v=1.14"></script>
+<script src="m2d.js?v=1.14"></script>
+<script src="m2e.js?v=1.14"></script>
+<script src="v19a.js?v=1.14"></script>
+<script src="v19b.js?v=1.14"></script>
+<script src="v19c.js?v=1.14"></script>
+<script src="ikon.js?v=1.14"></script>
+<script src="v110a.js?v=1.14"></script><script src="v110b.js?v=1.14"></script><script src="v110c.js?v=1.14"></script><script src="v110d.js?v=1.14"></script><script src="v111.js?v=1.14"></script><script src="v111m.js?v=1.14"></script><script src="v112a.js?v=1.14"></script><script src="v112b.js?v=1.14"></script><script src="v112c.js?v=1.14"></script><script src="v112d.js?v=1.14"></script><script src="v112e.js?v=1.14"></script><script src="v112f.js?v=1.14"></script><script src="v112g.js?v=1.14"></script><script src="v112h.js?v=1.14"></script><script src="v112m.js?v=1.14"></script><script src="v113a.js?v=1.14"></script><script src="v113s.js?v=1.14"></script><script src="v113b.js?v=1.14"></script><script src="v113c.js?v=1.14"></script><script src="v113d.js?v=1.14"></script><script src="v112n.js?v=1.14"></script><script src="v113e.js?v=1.14"></script><script src="v114a.js?v=1.14"></script>
 </body>
 </html>
