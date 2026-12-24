@@ -115,7 +115,7 @@ function kartOlustur(note,api){
  const head=h('div','khead',B('plus','Yeni not',()=>api.add()));
  if(api.select)head.append(B('check','Seç',b=>{const on=api.select(note);b.style.background=on?'#5468E7':'';b.style.color=on?'#fff':''}));
  const sp=h('span','sp');head.append(sp);
- const pin=B('pin',api.pinTitle(note),b=>{api.pin(note);pinState(b)});const pinState=b=>{b.style.background=api.pinned(note)?'#0000001f':'';b.title=api.pinTitle(note)};pinState(pin);
+ const pin=B(api.pinIcon||'pin',api.pinTitle(note),b=>{api.pin(note);pinState(b)});const pinState=b=>{const on=api.pinned(note);b.style.background=on?'#16A34A':'';b.style.color=on?'#fff':'';b.title=api.pinTitle(note)};pinState(pin);
  const flag=B('flag','Masaüstünde göster: işaretle',b=>{note.marked=!note.marked;flagState(flag);api.change(note)});const flagState=b=>{b.style.background=note.marked?'#E8590C':'';b.style.color=note.marked?'#fff':'';b.title=note.marked?'İşaretli: “İşaretli notları göster” ile masaüstüne gelir':'İşaretle: “İşaretli notları göster” ile masaüstüne gelsin'};flagState(flag);
  head.append(flag,pin,B('palette','Renk',colors),B('ellipsis','Diğer',menu));
  if(api.hide)head.append(B('x','Kapat (not silinmez)',()=>api.hide(note)));

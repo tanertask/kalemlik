@@ -22,10 +22,10 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)sweep(true)
 // ---------- 2) Ribbon: gruplar altta etiketli, sığmayanlar "Diğer ▾" açılır panelinde ----------
 document.head.append(el('style',{textContent:`
 #ribbon{overflow:visible!important}
-#ribbon .rbody{display:flex!important;flex-wrap:nowrap!important;overflow:visible!important;align-items:stretch!important;gap:0!important;padding:4px 8px 0!important;min-height:104px}
-#ribbon .rbody>.grp{display:flex!important;flex-direction:column;align-items:stretch!important;flex:none;padding:0 9px;border-right:1px solid var(--line)}
+#ribbon .rbody{display:flex!important;flex-wrap:wrap!important;overflow:visible!important;align-items:stretch!important;gap:2px 0!important;padding:4px 8px 4px!important;min-height:104px}
+#ribbon .rbody>.grp{display:flex!important;flex-direction:column;align-items:stretch!important;flex:none;padding:0 9px;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
 #ribbon .rbody>.grp:last-child{border-right:0}
-#ribbon .gc{display:grid;grid-auto-flow:column;grid-template-rows:repeat(2,34px);gap:3px 4px;align-content:center;align-items:center;flex:1;padding:3px 0}
+#ribbon .gc{display:grid;grid-auto-flow:column;grid-template-rows:repeat(var(--gr,2),28px);gap:3px 4px;align-content:center;align-items:center;flex:1;padding:2px 0}
 #ribbon .gl{text-align:center;font-size:11px;color:var(--muted);padding:1px 0 4px;white-space:nowrap}
 #ribbon .rbody>.sep{display:none}
 #ribbon .rbody>.gmore{align-self:center;margin-left:6px}
@@ -40,7 +40,7 @@ const pop=el('div',{id:'ribpop',hidden:true});pop.style.cssText='';document.body
 function closePop(){pop.hidden=true}
 document.addEventListener('mousedown',e=>{if(!pop.hidden&&!e.target.closest('#ribpop,.gmore'))closePop()},true);
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closePop()});
-const NAMES=[[/Geri al/,'Geri al'],[/Paragraf stili/,'Stiller'],[/Yazı tipi/,'Yazı tipi'],[/Kalın/,'Biçim'],[/Yazı rengi/,'Renk'],[/Madde işareti/,'Liste'],[/Yeni belge/,'Belge'],[/Kaydet/,'Kaydet'],[/Yazdır/,'Yazdır'],[/Tablo/,'Tablolar'],[/Notlara bağlan/,'Bağlantılar'],[/Sayfa sonu/,'Sayfa'],[/Sayfa boyutu/,'Sayfa Yapısı'],[/Üstbilgi/,'Üstbilgi'],[/PDF/,'Dışa aktar'],[/İçindekiler/,'İçindekiler'],[/Dipnot/,'Dipnotlar'],[/Kaynakları/,'Alıntılar'],[/Bul ve/,'Gözden geçir'],[/Yazım/,'Yazım'],[/Kelime/,'Araçlar'],[/Uzaklaştır/,'Yakınlık'],[/A4 sayfa/,'Sayfa'],[/Odak/,'Odak'],[/Okuma/,'Görünümler']];
+const NAMES=[[/Stil sil/,'Özel stiller'],[/Karakter aralığı|Karakter ara/,'Metin'],[/Geri al/,'Geri al'],[/Paragraf stili/,'Stiller'],[/Yazı tipi/,'Yazı tipi'],[/Kalın/,'Biçim'],[/Yazı rengi/,'Renk'],[/Madde işareti/,'Liste'],[/Yeni belge/,'Belge'],[/Kaydet/,'Kaydet'],[/Yazdır/,'Yazdır'],[/Tablo/,'Tablolar'],[/Notlara bağlan/,'Bağlantılar'],[/Sayfa sonu/,'Sayfa'],[/Sayfa boyutu/,'Sayfa Yapısı'],[/Üstbilgi/,'Üstbilgi'],[/PDF/,'Dışa aktar'],[/İçindekiler/,'İçindekiler'],[/Dipnot/,'Dipnotlar'],[/Kaynakları/,'Alıntılar'],[/Bul ve/,'Gözden geçir'],[/Yazım/,'Yazım'],[/Kelime/,'Araçlar'],[/Uzaklaştır/,'Yakınlık'],[/A4 sayfa/,'Sayfa'],[/Odak/,'Odak'],[/Okuma/,'Görünümler']];
 const guess=g=>{const t=[...g.querySelectorAll('.gc>*')].slice(0,3).map(c=>(c.title||c.textContent||'')).join('/');const m=NAMES.find(n=>n[0].test(t));return m?m[1]:''};
 const labelOf=g=>{const f=g.firstElementChild;return(f&&f.classList.contains('cl')&&!f.children.length&&f.textContent.trim())?f:null};
 function relayout(){const body=$('#ribbon .rbody');if(!body||$('#ribbon').hidden)return;closePop();pop.textContent='';
@@ -50,13 +50,8 @@ function relayout(){const body=$('#ribbon .rbody');if(!body||$('#ribbon').hidden
  groups.forEach(g=>{if(g.querySelector(':scope>.gc'))return;const lb=labelOf(g);let name=lb?lb.textContent.trim():'';if(lb)lb.remove();if(!name)name=guess(g);const gc0=el('div',{className:'gc'});while(g.firstChild)gc0.append(g.firstChild);g.append(gc0);if(!name)name=guess(g);g.textContent='';const gc=gc0;g.append(gc,el('div',{className:'gl',textContent:name||'\u00a0'}));g.dataset.name=name});
  // boş grupları at
  groups.forEach(g=>{if(!g.querySelector('.gc').children.length)g.remove()});
- // sığmayanları "Diğer" paneline taşı
- const avail=body.clientWidth-16;let moved=[];const live=()=>[...body.querySelectorAll(':scope>.grp')];
- const tot=()=>live().reduce((a,g)=>a+g.getBoundingClientRect().width,0)+(moved.length?84:0);
- while(live().length>1&&tot()>avail){moved.unshift(live().pop());pop.prepend(moved[0])}
- if(moved.length){const more=el('button',{className:'gmore',textContent:'Diğer ▾',title:'Sığmayan komutlar',onclick:e=>{if(!pop.hidden)return closePop();const r=more.getBoundingClientRect();pop.hidden=false;pop.style.top=(r.bottom+4)+'px';pop.style.left=Math.max(8,Math.min(innerWidth-pop.offsetWidth-8,r.right-pop.offsetWidth))+'px'}});body.append(more)}}
+body.querySelectorAll(':scope>.grp').forEach(g=>{const gc=g.querySelector('.gc'),n=gc.children.length;gc.style.setProperty('--gr',n<2?1:n<=4?2:3)})}
 {const h=window.ribHook;window.ribHook=function(){h&&h();relayout()}}
-let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{if($('#ribbon')&&!$('#ribbon').hidden&&window.YZ)YZ.buildRibbon()},250)});
 })();
 // ---------- 3) Aşama 2 başlangıcı: otomatik kurtarma anlık görüntüleri ----------
 (()=>{

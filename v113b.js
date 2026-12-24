@@ -58,7 +58,7 @@ window.RIBX=window.RIBX||{};
 RIBX['Dosya']=(body,{c,p,A})=>{
  const ro=!!p?.doc?.ro;
  A(grp(rb('file-plus','Yeni belge',()=>newKind('belge'),'Yeni'),rb('folder-open','Son kullanılan',recent,'Son belgeler'),rb('file-input','İçe aktar',importDlg,'Aç / içe aktar')),sep());
- A(grp(rb('save','Kaydet',()=>{save();toast('Kaydedildi. Otomatik kaydetme açık.')},'Kaydet'),rb('save-all','Farklı kaydet',exportMenu,'Farklı kaydet'),rb('file-down','PDF',()=>$('#bPdf').click(),'PDF'),rb('file-output','Word’e aktar',()=>$('#bWord').click(),'Word (.docx)')),sep());
+ A(grp(rb('save','Kaydet',()=>{save();window.__markSaved&&__markSaved();toast('Kaydedildi. Otomatik kaydetme açık.')},'Kaydet'),rb('save-all','Farklı kaydet',exportMenu,'Farklı kaydet'),rb('file-down','PDF',()=>$('#bPdf').click(),'PDF'),rb('file-output','Word’e aktar',()=>$('#bWord').click(),'Word (.docx)')),sep());
  A(grp(rb('printer','Yazdır',()=>window.print(),'Yazdır'),rb('eye','Baskı önizleme',()=>{setCfg_('mode',/^a/.test(c.mode)||/^(let|leg)/.test(c.mode)?c.mode:'a4');document.body.classList.add('focus');toast('Baskı önizleme: sayfalar yazdırılacak şekilde gösteriliyor. Çıkmak için Görünüm > Odak.')},'Baskı önizleme')),sep());
  A(grp(rb('lock','Parola ile koru',()=>lockPage(),'Parola'),rb(ro?'lock-open':'book-lock','Salt okunur',()=>{p.doc=Object.assign({},p.doc,{ro:!ro});save();applyRO();YZ.buildRibbon()},'Salt okunur',ro),rb('history','Sürüm geçmişi',()=>history_(),'Sürüm geçmişi'),rb('info','Belge özellikleri',propsDlg,'Özellikler')),sep());
  A(el('span',{className:'cl',textContent:'Otomatik kaydetme ve kurtarma: açık · her değişiklik anında saklanır.'}))};

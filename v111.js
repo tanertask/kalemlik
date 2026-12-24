@@ -156,9 +156,10 @@ function gSettings(){
   d.append(el('p',{style:'font-size:12px;color:var(--mut)',textContent:'Notlarınız yalnızca sizin Drive’ınızdaki uygulamaya ayrılmış gizli klasörde saklanır. Client ID için OKU.txt dosyasındaki adımlara bakın.'}));
   const cid=el('input',{placeholder:'Client ID (…apps.googleusercontent.com)',value:g.cid||'',style:'width:100%'});
   const sec=el('input',{placeholder:'Client secret (yalnızca masaüstü istemcisi isterse)',value:g.secret||'',style:'width:100%;margin-top:6px'});
-  const auto=el('input',{type:'checkbox',checked:g.auto!==false,onchange:e=>{g.auto=e.target.checked;save()}});
+  const every=el('input',{type:'number',min:1,max:1440,value:g.every||10,style:'width:70px',onchange:e=>{g.every=Math.max(1,Math.min(1440,+e.target.value||10));save()}});
+  const auto=el('input',{type:'checkbox',checked:g.auto===true,onchange:e=>{g.auto=e.target.checked;save()}});
   const st=el('div',{id:'gstat',style:'margin:8px 0;font-size:13px',textContent:g.last?'Son eşitleme: '+new Date(g.last).toLocaleString('tr-TR'):(g.on?'Bağlı':'Bağlı değil')});
-  d.append(cid,sec,el('label',{style:'display:block;margin:8px 0'},auto,' Otomatik eşitle (açılışta, değişiklikten sonra)'),st);
+  d.append(cid,sec,el('label',{style:'display:block;margin:8px 0'},auto,' Otomatik eşitle (varsayılan: kapalı)'),el('label',{style:'display:block;margin:8px 0'},'Sıklık (dakika): ',every),st);
   d.append(el('div',{className:'acts'},
    btn('Bağlan / Yeniden bağlan',async()=>{g.cid=cid.value.trim();g.secret=sec.value.trim()||undefined;g.tok=null;g.refresh=null;save();try{st.textContent='Giriş bekleniyor…';await connect();st.textContent='✓ Bağlandı';}catch(e){st.textContent='⚠ '+e.message}}),
    btn('Şimdi eşitle',()=>{g.cid=cid.value.trim();g.secret=sec.value.trim()||undefined;save();syncNow(true)}),
@@ -171,15 +172,10 @@ window.gSettings=gSettings;window.gSyncNow=()=>syncNow(true);window.gShare=share
 {const o=MENUS['Sistem'];MENUS['Sistem']=()=>[...o(),null,['☁ Google senkron ayarları',gSettings],['🔄 Şimdi eşitle',()=>{if(!G().on){gSettings();return}syncNow(true)}],['🔗 Bu notu Drive’da paylaş',shareCurrent]]}
 
 // --- otomatik ---
-let tp=null;const kick=()=>{clearTimeout(tp);tp=setTimeout(()=>{if(navigator.onLine&&G().on&&G().auto!==false){if(busy)kick();else syncNow(false)}},3000)};
-{const ow=write;write=function(){ow.apply(this,arguments);if(G().on&&G().auto!==false&&!busy&&Date.now()-endAt>400){dirty=true;kick()}}}
-async function poll(){if(busy||dirty||!navigator.onLine||document.visibilityState!=='visible'||!G().on||G().auto===false||!G().fileId)return;
- try{const m=await (await api('https://www.googleapis.com/drive/v3/files/'+G().fileId+'?fields=modifiedTime')).json();if(m&&m.modifiedTime&&m.modifiedTime!==G().rmt)syncNow(false)}catch(e){}}
-setInterval(poll,20000);
-setInterval(()=>{if(dirty&&!busy&&navigator.onLine&&G().on&&G().auto!==false)syncNow(false)},15000);
-setInterval(()=>{if(!busy&&!dirty&&document.visibilityState==='visible'&&navigator.onLine&&G().on&&G().auto!==false)syncNow(false)},120000);
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&dirty&&!busy&&navigator.onLine&&G().on&&G().auto!==false)syncNow(false)});
-window.addEventListener('pagehide',()=>{if(dirty&&!busy&&G().on)syncNow(false)});
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&G().on&&G().auto!==false&&navigator.onLine)syncNow(false)});
-setTimeout(()=>{try{if(S&&G().on&&G().auto!==false&&navigator.onLine)syncNow(false)}catch(e){}},4000);
+const autoOn=()=>G().on&&G().auto===true;
+const everyMs=()=>Math.max(1,Math.min(1440,+G().every||10))*60000;
+{const ow=write;write=function(){ow.apply(this,arguments);if(G().on&&!busy&&Date.now()-endAt>400)dirty=true}}
+let lastAuto=Date.now();
+setInterval(()=>{if(autoOn()&&!busy&&navigator.onLine&&Date.now()-lastAuto>=everyMs()){lastAuto=Date.now();syncNow(false)}},15000);
+setTimeout(()=>{try{if(S&&autoOn()&&navigator.onLine){lastAuto=Date.now();syncNow(false)}}catch(e){}},4000);
 })();
