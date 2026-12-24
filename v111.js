@@ -167,7 +167,7 @@ function gSettings(){
    btn('Kapat',closeKd)));
  });
 }
-window.gSettings=gSettings;window.gSyncNow=()=>syncNow(true);window.gShare=shareCurrent;
+window.gConnect=connect;window.gSettings=gSettings;window.gSyncNow=()=>syncNow(true);window.gShare=shareCurrent;
 
 {const o=MENUS['Sistem'];MENUS['Sistem']=()=>[...o(),null,['☁ Google senkron ayarları',gSettings],['🔄 Şimdi eşitle',()=>{if(!G().on){gSettings();return}syncNow(true)}],['🔗 Bu notu Drive’da paylaş',shareCurrent]]}
 

@@ -24,6 +24,7 @@ const CHECKS=[
 ];
 async function runChecks(){const out=[];for(const [n,f] of CHECKS){let r;try{r=await f()}catch(e){r='Hata: '+e.message}out.push({n,ok:r===true||(typeof r==='string'&&/^(Web|Kapalı|Belge açık|Kullanılan|Desteklenmiyor)/.test(r)),r:r===true?'':String(r)})}return out}
 const VERS=[
+ ['1.16','Menü paneli (üst menü kalktı); yeni logo + görselle değiştirme; üst sekmeler; Ajanda merkezi (Takvim/Görevler/Bugün/Hatırlatma/Zaman); bulut hesapları ekle/çıkar; renkli satırlar'],
  ['1.15','Yan paneller gizlenir; şerit tüm grupları gösterir; yapışkan üstte düğmesi; masaüstü çift düğme; eşitleme varsayılan kapalı + sıklık; çıkarken kaydet sorusu'],
  ['1.14','Şerit Word gibi (alt etiketli gruplar, sığmayanlar Diğer menüsünde); boş sayfalar kaydolmaz; kanvas hatası giderildi; otomatik kurtarma'],
  ['1.13','Hızlı Not kaldırıldı (tek tür Belge); Word benzeri şerit; Kıvılcımlar paneli; test raporu; dil paketi (TR/EN); ana sayfa önizleme ve yatay akış'],
