@@ -76,10 +76,10 @@ function trimSide(){const s=$('#side');if(!s)return;[...s.children].forEach(c=>{
 {const r0=renderSide;renderSide=function(){const r=r0.apply(this,arguments);trimSide();return r}}
 // ---------- renkli satırlar ----------
 const PAL={canli:['#D6336C','#1C7ED6','#2F9E44','#E8590C','#7048E8','#0C8599'],koyu:['#A61E4D','#1864AB','#2B8A3E','#C2410C','#5F3DC4','#0B7285'],pastel:['#FF8FB1','#74C0FC','#8CE99A','#FFC078','#B197FC','#66D9E8']};
-function rainbow(){let st=$('#rbStyle');if(!st){st=el('style',{id:'rbStyle'});document.head.append(st)}
+function rainbow0(){let st=$('#rbStyle');if(!st){st=el('style',{id:'rbStyle'});document.head.append(st)}
  const on=!!ui().rainbow;document.body.classList.toggle('rainbow',on);if(!on){st.textContent='';return}
  const P=PAL[ui().rbpal]||PAL.canli;let c='';P.forEach((col,i)=>{const k=`${P.length}n+${i+1}`;c+=`body.rainbow #editor>:nth-child(${k}),body.rainbow #editor li:nth-child(${k}){color:${col}}`});st.textContent=c}
-window.__rainbow=rainbow;
+window.__rainbow=rainbow0;const rainbow=()=>window.__rainbow();
 // ---------- bulut hesapları ----------
 const G=()=>{const u=ui();return u.g=u.g||{}};
 function accountsBox(){const box=el('div',{});
@@ -103,7 +103,7 @@ const tab=el('button',{id:'menuTab',textContent:'☰ Menü',title:'Menü panelin
 document.body.append(panel,tab);
 function openMenu(v){document.body.classList.toggle('menuOpen',v);panel.hidden=!v;if(v)renderMenu();ui().menuOpen=v}
 const RULES=[['✨ Yeni oluştur',/^(Belge|Çizim|Görev|Etkinlik|Yapışkan not|Proje planı|Şablondan belge|Alarm|Alarmlarım|Harita|Kitap okuma|Yapay zekâ ile|Girintili|⇄|Dosya aç)/],
-['📎 Ekle ve bağla',/Koleksiyondan ekle|Web bağlantı|Mantar pano|Ana sayfa \(raf\)|Serbest alan|PDF \/ dosya|Bağlantı kur|Dosya ekle|Etiket ekle|Nesne seç/],
+['📎 Ekle ve bağla',/Süsleme|Koleksiyondan ekle|Web bağlantı|Mantar pano|Ana sayfa \(raf\)|Serbest alan|PDF \/ dosya|Bağlantı kur|Dosya ekle|Etiket ekle|Nesne seç/],
 ['✏️ Düzenle ve not işlemleri',/^Geri al|^Yinele|Sayfa ayarları|Kitap ekle|Şablon galerisi|Arka plan|şablon olarak|Parola|hatırlat/],
 ['🔁 Dönüştür ve dışa aktar',/çevir|birleştir|PDF metnini|Arşivle|PDF \/ Yazdır|Word|Markdown|OCR|PDF çalışma/],
 ['🔎 Keşfet',/Bağlantı haritası|Benzer notlar|Eski sürümler|Tüm görevler|^Ara\b/],
@@ -121,9 +121,9 @@ function renderMenu(){panel.textContent='';const q=el('input',{placeholder:'Komu
   if(!f){
    const d1=el('details',{open:true},el('summary',{textContent:'☁ Bulut hesapları'}),accountsBox());body.append(d1);
    const rb=el('input',{type:'checkbox',checked:!!ui().rainbow,onchange:e=>{ui().rainbow=e.target.checked;save();rainbow()}});
-   const pal=el('select',{onchange:e=>{ui().rbpal=e.target.value;save();rainbow()}},...[['canli','Canlı'],['koyu','Koyu'],['pastel','Pastel (koyu temada)']].map(([v,n])=>el('option',{value:v,textContent:n,selected:(ui().rbpal||'canli')===v})));
+   const pal=el('select',{onchange:e=>{ui().rbpal=e.target.value;save();rainbow()}},...Object.entries(window.__PNAME||{canli:'Canlı',koyu:'Koyu',pastel:'Pastel (koyu temada)'}).map(([v,n])=>el('option',{value:v,textContent:n,selected:(ui().rbpal||'canli')===v})));
    body.append(el('details',{open:true},el('summary',{textContent:'🎨 Görünüm özellikleri'}),
-    el('div',{className:'row'},el('label',{},rb,' 🌈 Renkli satırlar (her madde farklı renk)')),el('div',{className:'row'},'Renk takımı ',pal),
+    el('div',{className:'row'},el('label',{},rb,' 🌈 Renkli satırlar (her madde farklı renk)')),el('div',{className:'row'},'Renk takımı ',pal),el('div',{className:'row'},btn('🌈 Renkli yazı aracı… (kelime / harf / degrade)',()=>{openMenu(false);window.__rbDialog&&__rbDialog()})),
     el('div',{className:'row'},btn('Logoyu görselle değiştir…',pickLogo),btn('Varsayılan logo',()=>{delete ui().logo;save();applyLogo()}))))}
   collect().forEach(([name,items])=>{const its=f?items.filter(x=>String(x[0]).toLowerCase().includes(f)):items;if(!its.length)return;
    const d=el('details',{open:!!f},el('summary',{textContent:name+' ('+its.length+')'}));its.forEach(x=>d.append(el('button',{className:'mi',textContent:x[0],onclick:()=>{openMenu(false);setTimeout(()=>x[1](),30)}})));body.append(d)})}

@@ -2,13 +2,13 @@
 // ================= 1.14: boş sayfalar kaydolmaz + gerçek Ribbon düzeni =================
 (()=>{
 // ---------- 1) Boş sayfa kaydedilmez ----------
-const KNOWN=['id','nb','kind','title','html','tags','created','updated','doc','strokes','pinned','pin','order','mode','fav','deleted','draw','bg','refs'];
+const KNOWN=['id','nb','kind','title','html','tags','created','updated','doc','strokes','pinned','pin','order','mode','fav','deleted','draw','bg','refs','decos'];
 function isEmpty(p){
  if(!p||p.enc||p.deleted||p.fav||p.pin||p.pinned)return false;
  if((p.title||'').trim()||String(p.tags||'').trim())return false;
  if(Object.keys(p).some(k=>!KNOWN.includes(k)&&p[k]))return false;
  if((p.strokes&&p.strokes.length)||p.bg||p.draw)return false;
- if((p.refs&&p.refs.length))return false;
+ if((p.refs&&p.refs.length)||(p.decos&&p.decos.length))return false;
  const d=document.createElement('div');d.innerHTML=p.html||'';
  return !d.textContent.replace(/\u00a0/g,' ').trim()&&!d.querySelector('img,table,video,audio,iframe,svg,canvas,hr,.pbk,input,a,.toc,.bib,.idx,.lof')}
 function sweep(includeCurrent){if(typeof S==='undefined'||!S||!S.pages)return;let n=0;const keep=(view&&['belge','yazi','tuval','cizim'].includes(view.mode))?view.page:null;
@@ -50,7 +50,7 @@ function relayout(){const body=$('#ribbon .rbody');if(!body||$('#ribbon').hidden
  groups.forEach(g=>{if(g.querySelector(':scope>.gc'))return;const lb=labelOf(g);let name=lb?lb.textContent.trim():'';if(lb)lb.remove();if(!name)name=guess(g);const gc0=el('div',{className:'gc'});while(g.firstChild)gc0.append(g.firstChild);g.append(gc0);if(!name)name=guess(g);g.textContent='';const gc=gc0;g.append(gc,el('div',{className:'gl',textContent:name||'\u00a0'}));g.dataset.name=name});
  // boş grupları at
  groups.forEach(g=>{if(!g.querySelector('.gc').children.length)g.remove()});
-body.querySelectorAll(':scope>.grp').forEach(g=>{const gc=g.querySelector('.gc'),n=gc.children.length;gc.style.setProperty('--gr',n<2?1:n<=4?2:3)})}
+body.querySelectorAll(':scope>.grp').forEach(g=>{const gc=g.querySelector('.gc'),n=gc.children.length;gc.style.setProperty("--gr",n<2?1:n<=6?2:3)})}
 {const h=window.ribHook;window.ribHook=function(){h&&h();relayout()}}
 })();
 // ---------- 3) Aşama 2 başlangıcı: otomatik kurtarma anlık görüntüleri ----------
