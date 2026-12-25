@@ -107,7 +107,7 @@ const RULES=[['✨ Yeni oluştur',/^(Belge|Çizim|Görev|Etkinlik|Yapışkan not
 ['✏️ Düzenle ve not işlemleri',/^Geri al|^Yinele|Sayfa ayarları|Kitap ekle|Şablon galerisi|Arka plan|şablon olarak|Parola|hatırlat/],
 ['🔁 Dönüştür ve dışa aktar',/çevir|birleştir|PDF metnini|Arşivle|PDF \/ Yazdır|Word|Markdown|OCR|PDF çalışma/],
 ['🔎 Keşfet',/Bağlantı haritası|Benzer notlar|Eski sürümler|Tüm görevler|^Ara\b/],
-['🖥 Görünüm',/Odak modu|Bölünmüş|Alt paneli|Sağ paneli|Simge kütüphanesi/],
+['🖥 Görünüm',/Odak modu|Bölünmüş|Alt paneli|Sağ paneli|Simge kütüphanesi|Arayüz yazı/],
 ['🛠 Sistem ve yedek',/eşitle|Drive|Google|Yedek|senkron|Piyasa|telefona|Tarayıcı eklentisi|Yapay zekâ anahtarı|Çöp kutusu|Ayarlar/]];
 function collect(){const seen=new Set(),groups=RULES.map(r=>[r[0],[]]);groups.push(['📂 Diğer',[]]);
  Object.keys(MENUS).forEach(k=>{let it=[];try{it=MENUS[k]()||[]}catch(e){}it.forEach(x=>{if(!Array.isArray(x)||typeof x[1]!=='function')return;const lab=String(x[0]);if(seen.has(lab)||/^⚙ Ayarlar/.test(lab))return;seen.add(lab);

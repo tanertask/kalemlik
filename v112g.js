@@ -48,7 +48,7 @@ const TABS=[
    b.append(row('Sağ tık · Tarayıcı eklentisi · Pano',act('Aç…',go('Sistem',/Sağ tık/))));
    b.append(row('Uygulamayı yükle',act('Telefona / bilgisayara yükle',go('Sistem',/Uygulamayı/))));
    if(typeof host!=='undefined'&&host)b.append(row('Masaüstü iğnesi',act('Kişiselleştir…',()=>{closeKd();post({type:'pinStyle'})})));
-   b.append(row('Kullanılan sürüm',el('span',{textContent:'Kalemlik 1.17',style:'color:var(--muted)'})));
+   b.append(row('Kullanılan sürüm',el('span',{textContent:'Kalemlik 1.18',style:'color:var(--muted)'})));
  }]];
 let curTab='gor';
 function openSettings(tab){if(tab)curTab=tab;

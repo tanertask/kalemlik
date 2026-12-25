@@ -63,7 +63,7 @@ function colorize(scope,mode,pal,rev){const ed=$('#editor');if(!ed)return toast(
  ed.dispatchEvent(new Event('input',{bubbles:true}));toast('Renkli yazı uygulandı.')}
 function unwrap(n){if(n.tagName==='SPAN'){n.replaceWith(...n.childNodes)}else{n.style.color=n.style.background=n.style.webkitTextFillColor='';n.style.webkitBackgroundClip=n.style.backgroundClip='';n.removeAttribute('data-rb');if(!n.getAttribute('style'))n.removeAttribute('style')}}
 function clearColors(scope){const ed=$('#editor');if(!ed)return;let root=ed;if(scope==='sel'){const sel=getSelection();if(!sel.rangeCount||sel.isCollapsed)return toast('Önce bir metin seçin.');const r=sel.getRangeAt(0);ed.querySelectorAll('[data-rb]').forEach(n=>{if(r.intersectsNode(n))unwrap(n)})}else ed.querySelectorAll('[data-rb]').forEach(unwrap);ed.normalize();ed.dispatchEvent(new Event('input',{bubbles:true}));toast('Renkler kaldırıldı.')}
-window.__colorize=colorize;
+window.__colorize=colorize;window.__clearRb=clearColors;
 function rbDialog(){const sel=getSelection();const hasSel=sel.rangeCount&&!sel.isCollapsed;kd(d=>{
  const scope=el('select',{},el('option',{value:'sel',textContent:'Seçili metin',selected:hasSel}),el('option',{value:'all',textContent:'Tüm belge',selected:!hasSel}));
  const mode=el('select',{},...[['satir','Her satır / madde ayrı renk'],['kelime','Her kelime ayrı renk'],['harf','Her harf ayrı renk'],['degrade','Satırda renk geçişi (degrade)']].map(([v,n])=>el('option',{value:v,textContent:n})));

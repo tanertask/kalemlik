@@ -55,7 +55,7 @@ const SH=[
 ['cz6','Sarmal','Çizgiler',110,60,'<path class="ln" d="M10 60C10 20 40 20 40 50C40 70 18 66 24 46C30 26 60 24 64 48C68 70 44 74 46 54C48 30 82 30 86 50" style="stroke-width:3.5"/>',null,'#12B886']
 ];
 const COLORS=['#FFF3BF','#FFE066','#FFD8A8','#FFC9C9','#FCC2D7','#E5DBFF','#D0BFFF','#A5D8FF','#99E9F2','#B2F2BB','#D3F9D8','#FFFFFF','#E9ECEF','#FF8787','#FA5252','#F06595','#CC5DE8','#7950F2','#4C6EF5','#228BE6','#15AABF','#12B886','#40C057','#FAB005','#FD7E14','#343A40'];
-const CATS=['Balonlar','Notlar','Oklar','Süslemeler','Çizgiler'];
+const CATS=['Balonlar','Notlar','Oklar','Süslemeler','Çizgiler','Kartpostal','Stickerlarım'];
 const FONTS=()=>['Patrick Hand',...(window.__DOODLE||[]).filter(f=>f!=='Patrick Hand'),'Inter','Georgia','Arial'];
 const byKey=k=>SH.find(x=>x[0]===k);
 const uid2=()=>'d'+Math.random().toString(36).slice(2,9);
@@ -79,7 +79,7 @@ document.head.append(el('style',{textContent:`
 #decoBar button{padding:3px 7px;min-height:0}#decoBar select{height:26px;max-width:120px}
 #decoBar input[type=color]{width:24px;height:24px;padding:0;border:0;background:none}
 #decoBar .sep{width:1px;align-self:stretch;background:var(--line);margin:0 2px}
-#decoLib{position:fixed;z-index:68;right:64px;top:58px;width:376px;max-height:82vh;display:flex;flex-direction:column;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:14px;box-shadow:0 14px 40px #0005}
+#decoLib{position:fixed;z-index:72;right:64px;top:58px;width:376px;max-height:82vh;display:flex;flex-direction:column;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:14px;box-shadow:0 14px 40px #0005}
 #decoLib .dh1{display:flex;align-items:center;gap:6px;padding:8px 10px;border-bottom:1px solid var(--line)}#decoLib .dh1 b{flex:1}
 #decoLib .dtabs{display:flex;gap:4px;padding:6px 8px;flex-wrap:wrap}#decoLib .dtabs button.on{background:var(--acc,#5468E7);color:var(--onacc,#fff);border-color:transparent}
 #decoLib .dgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:8px 10px 12px;overflow:auto}
@@ -138,7 +138,7 @@ function bar(e,d){closeBar();barEl=el('div',{id:'decoBar'});barEl.onpointerdown=
     btn('A−',()=>{d.fs=Math.max(8,(d.fs||18)-2);redraw()},'Yazıyı küçült'),btn('A+',()=>{d.fs=Math.min(80,(d.fs||18)+2);redraw()},'Yazıyı büyüt'),btn('B',()=>{d.fb=!d.fb;redraw()},'Kalın'),
     el('input',{type:'color',value:d.fc||'#222222',title:'Yazı rengi',oninput:ev=>{d.fc=ev.target.value;fill(e,d);handles(e,d)},onchange:()=>commit()}),el('span',{className:'sep'}),
     btn('📝 Not ekle',()=>addNoteOn(d),'Bu şeklin üstüne yapışkan not ekle'))}}
- else barEl.append(btn('↔ Orijinal oran',()=>{const im=new Image();im.onload=()=>{d.h=Math.round(d.w*im.height/im.width);redraw()};im.src=d.src}));
+ else barEl.append(btn('⭐ Kütüphaneye',()=>window.__stkSave&&__stkSave(d.src),'Bu görseli sticker kütüphanesine ekle'),btn('↔ Orijinal oran',()=>{const im=new Image();im.onload=()=>{d.h=Math.round(d.w*im.height/im.width);redraw()};im.src=d.src}));
  barEl.append(btn('⟲',()=>{d.r=((d.r||0)-15)%360;redraw()},'15° sola'),btn('⟳',()=>{d.r=((d.r||0)+15)%360;redraw()},'15° sağa'),btn('⧉',()=>dup(d),'Kopyala'),btn('↑',()=>{d.z=(d.z||1)+1;redraw()},'Öne getir'),btn('↓',()=>{d.z=Math.max(1,(d.z||1)-1);redraw()},'Arkaya al'),btn('🗑',()=>del(d),'Sil'));
  document.body.append(barEl);posBar(e)}
 function list(){const p=pageObj();p.decos=p.decos||[];return p.decos}
@@ -154,12 +154,15 @@ function center(w,h){const hostRect=layer.getBoundingClientRect(),sc=scaleOf(),s
  const jit=(list().length%6)*14;return{x:Math.round(Math.max(0,Math.min(layer.offsetWidth-w,cx-w/2+jit))),y:Math.round(Math.max(0,cy-h/2+jit))}}
 function insert(key){build(false);if(!layer)return toast('Süsleme için bir belge veya tuval açın.');const sh=byKey(key),w=sh[3],h=sh[4],c=center(w,h);add({id:uid2(),t:key,x:c.x,y:c.y,w,h,r:0,f:sh[7],s:'#2b2b33',sw:2.4,z:list().length+1,fs:18,tx:'',fn:'Patrick Hand',fc:'#222222'})}
 function insertImg(file){const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{build(false);if(!layer)return toast('Önce bir belge veya tuval açın.');const s=Math.min(1,640/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);const src=c.toDataURL('image/png');const w=Math.min(220,c.width),h=Math.round(w*c.height/c.width),p=center(w,h);add({id:uid2(),t:'img',x:p.x,y:p.y,w,h,r:0,src,z:list().length+1})};im.onerror=()=>toast('Görsel açılamadı.');im.src=r.result};r.readAsDataURL(file)}
+function addImgDeco(src,w0,h0){build(false);if(!layer)return toast('Önce bir belge veya tuval açın.');const w=Math.min(w0||200,260),h=Math.round(w*(h0||150)/(w0||200)),p=center(w,h);add({id:uid2(),t:'img',x:p.x,y:p.y,w,h,r:0,src,z:list().length+1})}
+window.__decoAddImg=addImgDeco;
 // ---- kütüphane paneli ----
 let lib=null,cat='Balonlar';
 function openLib(v){if(lib){lib.remove();lib=null}if(v===false)return;
  if(!hostEl()){toast('Süsleme eklemek için bir belge veya tuval sayfası açın.')}
  lib=el('div',{id:'decoLib'});const tabs=el('div',{className:'dtabs'}),grid=el('div',{className:'dgrid'});
  const draw=()=>{tabs.textContent='';CATS.forEach(c=>tabs.append(el('button',{textContent:c,className:c===cat?'on':'',onclick:()=>{cat=c;draw()}})));grid.textContent='';
+  if(cat==='Kartpostal'||cat==='Stickerlarım'){if(window.__stkTab)window.__stkTab(cat,grid,draw);return}
   SH.filter(s=>s[2]===cat).forEach(s=>{const b=el('button',{title:s[1],onclick:()=>insert(s[0])});b.innerHTML=svgOf(s,s[7],'#2b2b33',2.4).replace('class="dsvg"','class="dsvg" style="width:62px;height:50px"');b.querySelector('svg').style.cssText+=`;--f:${s[7]};--s:#2b2b33;--sw:2.4;width:62px;height:${Math.round(62*Math.min(1.1,s[4]/s[3]))}px`;b.append(el('span',{textContent:s[1]+'\u200b'}));grid.append(b)})};
  const pick=el('input',{type:'file',accept:'image/*',hidden:true,onchange:()=>{if(pick.files[0])insertImg(pick.files[0])}});
  lib.append(el('div',{className:'dh1'},el('b',{textContent:'✨ Süsleme kütüphanesi'}),btn('🖼 Görselden ekle',()=>pick.click(),'Kendi çıkartma / PNG görselini ekle'),btn('✕',()=>openLib(false))),pick,tabs,grid,el('div',{style:'padding:0 12px 10px;font-size:11px;opacity:.7',textContent:'Tıkla → sayfaya eklenir. Sürükle: taşı · köşe: boyut · turuncu nokta: döndür · çift tık: yaz.'}));
