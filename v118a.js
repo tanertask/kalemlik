@@ -56,7 +56,7 @@ function openFonts(anchor,pickFn,withDefault){closeF();const r=anchor.getBoundin
  q.oninput=draw;draw();const p=el('div',{id:'fpop'},q,lst,el('div',{textContent:'＋ Yazı tipi yükle…',style:'padding:6px 8px;border-top:1px solid var(--line);cursor:pointer;font-size:13px;color:var(--accent,#5468E7)',onmousedown:e=>{e.preventDefault();closeF();window.__fontManager&&__fontManager()}}));document.body.append(p);
  p.style.left=Math.min(r.left,innerWidth-262)+'px';p.style.top=Math.min(r.bottom+4,innerHeight-p.offsetHeight-8)+'px';setTimeout(()=>q.focus(),0);
  setTimeout(()=>document.addEventListener('mousedown',function h(e){if(!p.contains(e.target)){closeF();document.removeEventListener('mousedown',h)}}),0)}
-function fontPick(){document.querySelectorAll('#ribbon .gc select[title="Yazı tipi"]').forEach(s=>{const b=el('button',{className:'fpick',title:'Yazı tipi',textContent:'Yazı tipi ▾',onmousedown:e=>e.preventDefault(),onclick:()=>openFonts(b,n=>{if(!n)return;YZ.focusEd();YZ.css(0);YZ.exec('fontName',n)})});s.replaceWith(b)})}
+function fontPick(){document.querySelectorAll('#ribbon .gc select[title="Yazı tipi"]').forEach(s=>{const b=el('button',{className:'fpick',title:'Yazı tipi',textContent:'Yazı tipi ▾',onmousedown:e=>e.preventDefault(),onclick:()=>{const rg=saveRange();openFonts(b,n=>{if(!n)return;YZ.focusEd();if(rg){const s=getSelection();s.removeAllRanges();s.addRange(rg)}YZ.css(0);YZ.exec('fontName',n)})}});s.replaceWith(b)})}
 {const h=window.ribHook;window.ribHook=function(){h&&h.apply(this,arguments);try{minimal()}catch(e){console.error(e)}}}
 window.__openFonts=openFonts;
 // şerit yatay kaydırma (tekerlek)

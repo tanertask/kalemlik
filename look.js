@@ -189,6 +189,7 @@ function openLook(){
   p.append(el('h5',{textContent:'DİĞER'}));
   p.append(row('Bağlantı önizlemeleri',el('input',{type:'checkbox',checked:L.prev!==false,style:'width:auto',onchange:e=>{L.prev=e.target.checked;upd();show()}})));
   p.append(el('p',{},btn('Bölümleri aç / kapat…',()=>modules()),' ',btn('Her şeyi sıfırla',()=>{if(confirm('Tema, renk, simge ve panel ayarları varsayılana dönsün mü?')){S.ui.look=JSON.parse(JSON.stringify(DEF));upd();p.remove();openLook()}})));
+  if(window.__lookSect){const keep=window.__lookSect==='panel'?['PANEL YERLERİ','DİĞER']:['TEMA','VURGU RENGİ','SİMGE PAKETİ','SİMGE BİÇİMİ (çizgi kalınlığı, boyut…)','YAZI'];let cur='TEMA',first=true;[...p.children].forEach(c=>{if(first){first=false;if(window.__lookSect==='panel')cur='';return}if(c.tagName==='H5')cur=c.textContent;if(!keep.includes(cur))c.remove()});if(window.__lookSect==='panel'){const h=p.querySelector('h3');}}
  };
  draw();
 }

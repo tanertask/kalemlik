@@ -42,7 +42,7 @@ const KART_EMOJI='😀 😂 😊 😍 🤔 😎 🥳 👍 👏 🙏 💪 👀 �
 .kpop .dots{display:flex;gap:12px;justify-content:center;padding:6px}
 .kpop .dots button{width:30px;height:30px;border-radius:50%;border:2px solid #0002;padding:0}
 .kart.shaped{border-radius:0;overflow:visible;background-repeat:no-repeat!important;background-size:100% 100%!important}
-.kart.shaped .khead,.kart.shaped .kfoot{position:relative;z-index:2}
+.kart.shaped .khead,.kart.shaped .kfoot{position:relative;z-index:2;background:rgba(255,255,255,.9);color:#1c2440;border-radius:10px;margin:2px 6px;border-top:0}.pin:has(.kart.shaped),.pin:has(.kart.kimgshape),.sticky:has(.kart.shaped){background:none!important;box-shadow:none!important}.kart.shaped .kbody{min-height:0;flex:1;box-sizing:border-box;overflow:auto}
 .kart.kimgshape{background-size:cover!important;background-position:center!important}
 .kart.kimgshape .kbody{background:rgba(255,255,255,.8);margin:4px 10px;border-radius:10px;padding-top:6px}
 .kpop .shg{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:4px;padding:4px}
@@ -119,9 +119,10 @@ function kartOlustur(note,api){
  function close(){pop?.remove();pop=null}
  function open(kind,build){const same=pop&&pop.dataset.kind===kind;close();root.querySelector('.kmsg')?.remove();if(same)return;pop=h('div','kpop');pop.dataset.kind=kind;pop.onmousedown=e=>e.preventDefault();build(pop);root.append(pop)}
  const paint=()=>{const c=kartRenk(note.color);const sh=note.shape&&KART_SHAPES[note.shape];root.classList.toggle('shaped',!!sh);root.classList.toggle('kimgshape',!sh&&!!note.shapeImg);
-  if(sh){root.style.background=kShapeUri(note.shape,c[0]);root.style.padding=sh[2];root.style.filter='drop-shadow(0 3px 6px #0003)'}
-  else if(note.shapeImg){root.style.background='url("'+note.shapeImg+'")';root.style.padding='';root.style.filter=''}
-  else{root.style.background=`linear-gradient(155deg,${c[0]},${c[1]})`;root.style.padding='';root.style.filter=''}
+  const bs=body.style;bs.background='';bs.padding='';bs.filter='';bs.margin='';bs.backgroundSize='';
+  if(sh){root.style.background='none';root.style.padding='';root.style.filter='';root.style.boxShadow='none';bs.background=kShapeUri(note.shape,c[0]);bs.backgroundSize='100% 100%';bs.backgroundRepeat='no-repeat';bs.padding=sh[2];bs.margin='2px 4px';bs.filter='drop-shadow(0 3px 5px #0004)'}
+  else if(note.shapeImg){root.style.boxShadow='none';root.style.background='url("'+note.shapeImg+'")';root.style.padding='';root.style.filter=''}
+  else{root.style.boxShadow='';root.style.background=`linear-gradient(155deg,${c[0]},${c[1]})`;root.style.padding='';root.style.filter=''}
   body.style.color=note.tc||''};
  function colors(){open('color',p=>{p.append(h('h5','','RENK'),h('div','dots',...Object.keys(KART_RENK).map(c=>{const b=h('button','');b.title='Renk';b.style.background=kartRenk(c)[1];b.onclick=()=>{note.color=c;paint();close();api.change(note)};return b})));
    const ci=h('input','');ci.type='color';ci.value=/^#[0-9a-f]{6}$/i.test(note.color)?note.color:'#FFE680';ci.title='Özel renk seç';ci.style.cssText='width:100%;height:32px;border:0;margin-top:6px;cursor:pointer;background:none';ci.oninput=()=>{note.color=ci.value;paint();api.change(note)};p.append(h('h5','','ÖZEL RENK'),ci)})}
@@ -167,7 +168,7 @@ function kartOlustur(note,api){
  const applyFont=()=>{body.style.fontFamily=note.font?`"${note.font}",system-ui,sans-serif`:''};
  function fontMenu(){open('font',p=>{p.classList.add('fontp');p.append(h('h5','','HARF'));const cr=h('div','caserow');CASES.forEach(([l,f,t])=>{const b=h('button','',l);b.title=t;b.onclick=()=>{applyCase(f);close()};cr.append(b)});p.append(cr,h('h5','','YAZI TİPİ'));
    const d=h('button','','Varsayılan');d.onclick=()=>{note.font='';applyFont();close();api.change(note)};p.append(d);
-   FONTS.forEach(f=>{const b=h('button','',f);b.style.fontFamily=`"${f}"`;b.onclick=()=>{note.font=f;applyFont();close();api.change(note)};p.append(b)})})}
+   const more=[...(window.__userFonts||[]),...(window.__HAND2||[]),...(window.__GRAF2||[])];[...new Set([...FONTS,...more])].forEach(f=>{const b=h('button','',f);b.style.fontFamily=`"${f}"`;b.onclick=()=>{note.font=f;applyFont();close();api.change(note)};p.append(b)})})}
  const file=h('input','');file.type='file';file.accept='image/*';file.hidden=true;
  file.onchange=()=>{const f=file.files[0];file.value='';if(!f)return;const url=URL.createObjectURL(f),i=new Image();
   i.onload=()=>{const k=Math.min(1,1400/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=Math.round(i.width*k);c.height=Math.round(i.height*k);const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(i,0,0,c.width,c.height);note.img=c.toDataURL('image/jpeg',.85);URL.revokeObjectURL(url);draw();api.change(note)};

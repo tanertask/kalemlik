@@ -14,27 +14,27 @@ const act=(t,f,primary)=>{const b=btn(t,f);if(primary)b.classList.add('on');retu
 const TABS=[
  ['gor','🎨 Görünüm',b=>{
    const old=document.getElementById('lookp');if(old)old.remove();
-   try{openLook()}catch(e){}
+   window.__lookSect='gor';try{openLook()}catch(e){}window.__lookSect=null;
    const p=document.getElementById('lookp');
-   if(p){p.style.cssText='position:static;width:auto;max-height:none;box-shadow:none;border:0;padding:0;background:transparent;right:auto;top:auto';b.append(p)}
+   if(p){p.style.cssText='position:static;width:auto;max-height:none;box-shadow:none;border:0;padding:0;background:transparent;right:auto;top:auto';const h3=p.querySelector('h3');h3&&h3.remove();b.append(p)}
    b.append(row('Liste görünümü',sel([['min','Minimal'],['det','Ayrıntılı'],['takvim','Takvim']],S.ui.list||'min',v=>{S.ui.list=v;save();show()})));
    window.__gorExtra&&window.__gorExtra(b,row,act,chk,sel);
+   {const h=el('div');b.append(el('h5',{textContent:'SİMGE MERKEZİ',style:'margin:14px 0 4px;color:var(--muted);font-size:11px;letter-spacing:.08em'}),h);try{iconCenter(h)}catch(e){h.append(el('p',{textContent:'Simge merkezi açılamadı: '+e.message}))}}
  }],
- ['ik','✨ Simgeler',b=>{
-   const h=el('div');b.append(h);try{iconCenter(h)}catch(e){b.append(el('p',{textContent:'Simge merkezi açılamadı: '+e.message}))}
- }],
- ['duz','🧩 Düzen',b=>{
+ ['duz','🧩 Paneller',b=>{
    b.append(row('Alt panel',chk(!S.ui.off.dock,()=>{toggleMod('dock')}),'Görevler / Ekler / Koleksiyon şeridi'));
    b.append(row('Sağ panel',chk(!S.ui.off.right,()=>{toggleMod('right')})));
    b.append(row('Bölümler',act('Aç / kapat…',go('Sistem',/Bölümleri/)),'Ajanda, Pano, Harita, Kütüphane… hangi bölümler görünsün'));
    b.append(row('Bölünmüş ekran',act('Aç / kapat',()=>{closeKd();toggleSplit()})));
    b.append(row('Odak modu',act('Aç / kapat',()=>{closeKd();document.body.classList.toggle('focus')}),'Sağ üstteki Odak düğmesiyle de açılır'));
+   {const old=document.getElementById('lookp');if(old)old.remove();window.__lookSect='panel';try{openLook()}catch(e){}window.__lookSect=null;const p=document.getElementById('lookp');if(p){p.style.cssText='position:static;width:auto;max-height:none;box-shadow:none;border:0;padding:0;background:transparent;right:auto;top:auto';const h3=p.querySelector('h3');h3&&h3.remove();b.append(p)}}
  }],
  ['sen','☁ Senkron',b=>{
    try{b.append(window.__accountsBox())}catch(e){b.append(row('Google Drive senkron',act('Ayarlar ve bağlantı',go('Sistem',/Google senkron/),1)))}
    b.append(row('Bu notu Drive’da paylaş',act('Paylaş',go('Sistem',/Drive’da paylaş/))));
  }],
  ['veri','💾 Veri',b=>{
+   b.append(row('Otomatik kaydetme süresi',sel([['400','0,4 sn (hızlı)'],['1000','1 sn'],['3000','3 sn'],['10000','10 sn'],['30000','30 sn']],String(S.ui.saveMs||400),v=>{S.ui.saveMs=+v;save()}),'Yazmayı bıraktıktan kaç saniye sonra kaydedilsin'));
    b.append(row('Yedek al',act('İndir',()=>$('#bBackup')&&$('#bBackup').click())));
    b.append(row('Yedek yükle',act('Dosya seç…',()=>$('#bRestore')&&$('#bRestore').click())));
    b.append(row('Tüm notları Markdown aktar',act('Aktar',go('Sistem',/Markdown/))));
@@ -48,11 +48,11 @@ const TABS=[
    b.append(row('Sağ tık · Tarayıcı eklentisi · Pano',act('Aç…',go('Sistem',/Sağ tık/))));
    b.append(row('Uygulamayı yükle',act('Telefona / bilgisayara yükle',go('Sistem',/Uygulamayı/))));
    if(typeof host!=='undefined'&&host)b.append(row('Masaüstü iğnesi',act('Kişiselleştir…',()=>{closeKd();post({type:'pinStyle'})})));
-   b.append(row('Kullanılan sürüm',el('span',{textContent:'Kalemlik 1.19',style:'color:var(--muted)'})));
+   b.append(row('Kullanılan sürüm',el('span',{textContent:'Kalemlik 1.20',style:'color:var(--muted)'})));
  }]];
 let curTab='gor';
-function openSettings(tab){if(tab)curTab=tab;
- kd(d=>{d.style.width='min(760px,96vw)';d.style.maxHeight='88vh';d.style.overflow='auto';
+function openSettings(tab){if(tab)curTab=tab==='ik'?'gor':tab;if(!TABS.some(x=>x[0]===curTab))curTab='gor';
+ const dd=document.getElementById('kdlg');dd.classList.add('sdr');if(!dd.open)dd.show();kd(d=>{d.style.width='';d.style.maxHeight='';d.style.overflow='';
   d.append(el('h3',{textContent:'⚙ Ayarlar',style:'margin:0 0 8px'}));
   const bar=el('div',{style:'display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px'}),body=el('div');d.append(bar,body);
   const draw=()=>{bar.textContent='';TABS.forEach(([k,t])=>{const b=btn(t,()=>{curTab=k;draw()});if(k===curTab)b.classList.add('on');bar.append(b)});body.textContent='';TABS.find(x=>x[0]===curTab)[2](body)};

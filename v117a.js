@@ -75,8 +75,7 @@ function rbDialog(){const sel=getSelection();const hasSel=sel.rangeCount&&!sel.i
 window.__rbDialog=rbDialog;
 {const f=window.RIBMORE=window.RIBMORE||{};const o=f['Giriş'];f['Giriş']=function(body,A,p){o&&o(body,A,p);A(el('span',{className:'grp'},el('button',{className:'rb',title:'Renkli yazı (satır / kelime / harf / degrade)',textContent:'🌈 Renkli yazı',onclick:rbDialog}),el('span',{className:'cl',textContent:'Renkli yazı'})))}}
 // ---- canlı "Renkli satırlar" görünümü: yeni paletler ----
-function liveRainbow(){let st=$('#rbStyle');if(!st){st=el('style',{id:'rbStyle'});document.head.append(st)}const on=!!ui().rainbow;document.body.classList.toggle('rainbow',on);if(!on){st.textContent='';return}
- const P=PAL[ui().rbpal]||PAL.canli;let c='';P.forEach((col,i)=>{const k=`${P.length}n+${i+1}`;c+=`body.rainbow #editor>:nth-child(${k}),body.rainbow #editor li:nth-child(${k}){color:${col}}`});st.textContent=c}
+function liveRainbow(){let st=$('#rbStyle');if(!st){st=el('style',{id:'rbStyle'});document.head.append(st)}const on=!!ui().rainbow;document.body.classList.toggle('rainbow',on);st.textContent='';window.__rbLines&&window.__rbLines()}
 window.__rainbow=liveRainbow;
 function init(){moveBtns();liveRainbow();dense()}
 {const st=start;start=function(){const r=st.apply(this,arguments);setTimeout(init,50);return r}}

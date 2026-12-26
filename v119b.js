@@ -5,7 +5,7 @@ const HAND=['Amatic SC','Architects Daughter','Caveat','Covered By Your Grace','
 const GRAF=['Permanent Marker','Rubik Spray Paint','Rubik Wet Paint','Sedgwick Ave Display','Bangers','Rock Salt','Londrina Solid','Fredericka the Great','Bungee Shade','Black Ops One','Finger Paint'];
 const USER=[];
 const CATS=['Yazı tipleri','El yazısı','Graffiti','Yüklediklerim'];
-window.__FCAT=n=>USER.includes(n)?'Yüklediklerim':GRAF.includes(n)?'Graffiti':HAND.includes(n)?'El yazısı':'Yazı tipleri';
+window.__HAND=HAND;window.__GRAF=GRAF;window.__FCAT=n=>USER.includes(n)?'Yüklediklerim':GRAF.includes(n)?'Graffiti':HAND.includes(n)?'El yazısı':'Yazı tipleri';
 window.__FORD=l=>l.map((n,i)=>[n,i]).sort((a,b)=>CATS.indexOf(__FCAT(a[0]))-CATS.indexOf(__FCAT(b[0]))||a[1]-b[1]).map(x=>x[0]);
 function reg(n,kind){if(window.YZ&&!YZ.DFONTS.includes(n))YZ.DFONTS.push(n);if(typeof FONTS!=='undefined'&&!FONTS.some(f=>f[1]===n))FONTS.push(["'"+n+"', "+(kind||'cursive'),n])}
 [...HAND,...GRAF].forEach(n=>reg(n));
