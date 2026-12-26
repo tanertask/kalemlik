@@ -41,8 +41,33 @@ const KART_EMOJI='😀 😂 😊 😍 🤔 😎 🥳 👍 👏 🙏 💪 👀 �
 .kpop .grid button{padding:4px 0;justify-content:center;font-size:19px}
 .kpop .dots{display:flex;gap:12px;justify-content:center;padding:6px}
 .kpop .dots button{width:30px;height:30px;border-radius:50%;border:2px solid #0002;padding:0}
+.kart.shaped{border-radius:0;overflow:visible;background-repeat:no-repeat!important;background-size:100% 100%!important}
+.kart.shaped .khead,.kart.shaped .kfoot{position:relative;z-index:2}
+.kart.kimgshape{background-size:cover!important;background-position:center!important}
+.kart.kimgshape .kbody{background:rgba(255,255,255,.8);margin:4px 10px;border-radius:10px;padding-top:6px}
+.kpop .shg{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:4px;padding:4px}
+.kpop .shg button{height:54px;padding:0;border:1px solid #0002;background-size:100% 100%;background-repeat:no-repeat;background-position:center;border-radius:8px}
+.kpop .rbrow{display:flex;gap:4px;flex-wrap:wrap;padding:2px 6px}.kpop .rbrow button{width:auto;padding:5px 8px;font-size:12.5px;border:1px solid #0002}
+.kpop .rbrow button.on{background:#5468E7;color:#fff}
+.kpop select{width:calc(100% - 12px);margin:2px 6px;padding:4px;border-radius:8px}
+.kpop .cols{display:flex;gap:4px;align-items:center;flex-wrap:wrap;padding:4px 6px}.kpop .cols input{width:30px;height:26px;padding:0;border:0;background:none}
 .kmsg{position:absolute;left:12px;right:12px;bottom:46px;background:#232B52;color:#fff;border-radius:10px;padding:8px 12px;font-size:13px;text-align:center;z-index:6}
 `;document.head.append(s)})();
+
+
+const KART_STAR=(n,r1,r2)=>{let p=[];for(let i=0;i<n*2;i++){const a=Math.PI*i/n-Math.PI/2,r=i%2?r2:r1;p.push((50+Math.cos(a)*r).toFixed(1)+','+(50+Math.sin(a)*r).toFixed(1))}return p.join(' ')};
+const KART_SHAPES={
+ ucuk:['Köşesi kıvrık','<path d="M2 2H98V72L72 98H2Z" fill="%F%" stroke="#0003" stroke-width="1"/><path d="M72 98V72H98Z" fill="rgba(0,0,0,.15)"/>','2% 2% 4% 2%','0 0 100 100'],
+ balon1:['Konuşma balonu','<path d="M50 4C77 4 97 20 97 42C97 64 77 80 50 80C44 80 38 79 33 78L16 97L21 74C9 67 3 55 3 42C3 20 23 4 50 4Z" fill="%F%" stroke="#0003"/>','7% 9% 22% 9%','0 0 100 100'],
+ balon2:['Dikdörtgen balon','<path d="M8 3H92Q97 3 97 8V72Q97 77 92 77H38L18 97L24 77H8Q3 77 3 72V8Q3 3 8 3Z" fill="%F%" stroke="#0003"/>','3% 4% 22% 4%','0 0 100 100'],
+ bulut:['Düşünce bulutu','<path d="M24 62C6 62 3 40 20 36C18 20 38 10 52 21C60 4 88 11 85 33C102 36 100 62 82 62Z" fill="%F%" stroke="#0003"/><circle cx="28" cy="74" r="5" fill="%F%" stroke="#0003"/><circle cx="16" cy="86" r="3" fill="%F%" stroke="#0003"/>','10% 10% 26% 10%','0 0 100 100'],
+ patlama:['Patlama',`<polygon points="${KART_STAR(14,49,36)}" fill="%F%" stroke="#0003"/>`,'16% 16% 16% 16%','0 0 100 100'],
+ kalp:['Kalp','<path d="M50 94C8 62 2 36 21 20C34 9 46 16 50 27C54 16 66 9 79 20C98 36 92 62 50 94Z" fill="%F%" stroke="#0003"/>','20% 14% 24% 14%','0 0 100 100'],
+ etiket:['Etiket','<path d="M6 20Q6 6 20 6H80Q94 6 94 20V80Q94 94 80 94H20Q6 94 6 80Z" fill="%F%" stroke="#0003"/><circle cx="50" cy="13" r="3.6" fill="#fff" stroke="#0004"/>','11% 7% 6% 7%','0 0 100 100'],
+ kartpostal:['Kartpostal','<rect x="2" y="2" width="96" height="96" rx="4" fill="%F%" stroke="#0003"/><rect x="76" y="7" width="16" height="19" fill="#fff" stroke="#e46a5a" stroke-dasharray="2 1.5"/><path d="M60 88H92M60 93H84" stroke="#0004" stroke-width="1.2"/>','14% 5% 9% 5%','0 0 100 100'],
+ cerceve:['Kesik çizgili','<rect x="2" y="2" width="96" height="96" rx="8" fill="%F%" stroke="#0003"/><rect x="6" y="6" width="88" height="88" rx="5" fill="none" stroke="#0005" stroke-dasharray="4 3"/>','5% 5% 4% 5%','0 0 100 100']};
+const kShapeUri=(k,fill)=>{const d=KART_SHAPES[k];if(!d)return'';return 'url("data:image/svg+xml;utf8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${d[3]}" preserveAspectRatio="none">${d[1].replace(/%F%/g,fill)}</svg>`).replace(/"/g,'%22')+'")'};
+const kLerp=(a,b,t)=>{const p=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));const x=p(a),y=p(b);return '#'+x.map((v,i)=>Math.round(v+(y[i]-v)*t).toString(16).padStart(2,'0')).join('')};
 
 function kartOlustur(note,api){
  const h=(tag,cls,...kids)=>{const e=document.createElement(tag);if(cls)e.className=cls;e.append(...kids);return e};
@@ -57,6 +82,18 @@ function kartOlustur(note,api){
  function focus(i,end=true){const t=texts()[i];if(!t)return;focusAt=i;t.focus();const r=document.createRange();r.selectNodeContents(t);r.collapse(!end);const s=getSelection();s.removeAllRanges();s.addRange(r);t.scrollIntoView({block:'nearest'})}
  function status(){const todos=rows.filter(r=>r.todo);root.classList.toggle('done',todos.length>0&&todos.every(r=>r.on));
   meta.textContent='';meta.append(ic('calendar-days'),note.date||'');if(todos.length)meta.append(` · ${todos.filter(r=>r.on).length}/${todos.length} tamam`+(todos.some(r=>r.doing)?` · ${todos.filter(r=>r.doing).length} sürüyor`:''))}
+ const hid='k'+Math.random().toString(36).slice(2,7);let hlNames=[];
+ function rbPaint(){try{if(!window.CSS||!CSS.highlights)return;hlNames.forEach(n=>CSS.highlights.delete(n));hlNames=[];root.querySelectorAll('style.rbs').forEach(x=>x.remove());const rb=note.rb;if(!rb||!rb.m||rb.m==='yok')return;
+  let cols=(rb.p==='ozel'&&rb.c&&rb.c.length)?rb.c:((window.__KPAL||{})[rb.p||'canli']||['#D6336C']);cols=cols.slice();if(rb.r)cols.reverse();
+  if(rb.m==='degrade'){const N=16,g=[];for(let i=0;i<N;i++){const t=i/(N-1)*(cols.length-1),k=Math.min(cols.length-2,Math.floor(t));g.push(cols.length>1?kLerp(cols[k],cols[k+1],t-k):cols[0])}cols=g}
+  const groups=cols.map(()=>new Highlight());let cnt=0;const rg=(tn,a,b)=>{const r=new Range();r.setStart(tn,a);r.setEnd(tn,b);return r};
+  texts().forEach((t,i)=>{const tn=t.firstChild;if(!tn||tn.nodeType!==3||!tn.data)return;const d=tn.data;
+   if(rb.m==='satir'){groups[i%cols.length].add(rg(tn,0,d.length))}
+   else if(rb.m==='kelime'){for(const m of d.matchAll(/\S+/g)){groups[cnt++%cols.length].add(rg(tn,m.index,m.index+m[0].length))}}
+   else if(rb.m==='harf'){for(let k=0;k<d.length;k++){if(/\s/.test(d[k]))continue;groups[cnt++%cols.length].add(rg(tn,k,k+1))}}
+   else if(rb.m==='degrade'){const n=d.length;for(let k=0;k<n;k++){if(/\s/.test(d[k]))continue;groups[Math.min(cols.length-1,Math.floor(k/Math.max(1,n-1)*(cols.length-1)+.5))].add(rg(tn,k,k+1))}}});
+  const st=document.createElement('style');st.className='rbs';st.textContent=cols.map((c,i)=>`::highlight(${hid}${i}){color:${c}}`).join('');root.append(st);
+  groups.forEach((g,i)=>{const n=hid+i;CSS.highlights.set(n,g);hlNames.push(n)})}catch(e){}}
  function draw(){
   body.textContent='';
   if(note.img){const i=h('img','kimg');i.src=note.img;i.alt='';i.title='Üzerine çizmek için tıklayın';i.onclick=()=>api.editImage(note);body.append(i)}
@@ -67,7 +104,7 @@ function kartOlustur(note,api){
     box.onkeydown=e=>{if(e.key===' '){e.preventDefault();box.onclick(e)}};line.append(box)}
    const t=h('div','ktext',r.text);t.contentEditable='plaintext-only';t.dataset.ph=r.todo?'Yapılacak…':i===1?'Alt başlık…':i?'':'Başlık…';
    t.onfocus=()=>focusAt=i;
-   t.oninput=()=>{r.text=t.textContent.replace(/\n/g,' ');changed()};
+   t.oninput=()=>{r.text=t.textContent.replace(/\n/g,' ');changed();rbPaint()};
    t.onkeydown=e=>{const s=getSelection(),range=s.rangeCount?s.getRangeAt(0):null;
     if(e.key==='Enter'){e.preventDefault();const before=document.createRange();before.selectNodeContents(t);if(range)before.setEnd(range.startContainer,range.startOffset);const at=before.toString().length;
      if(r.todo&&!r.text){r.todo=false;changed();draw();focus(i);return}
@@ -76,12 +113,16 @@ function kartOlustur(note,api){
     else if(e.key==='ArrowUp'&&i){e.preventDefault();focus(i-1)}else if(e.key==='ArrowDown'&&i<rows.length-1){e.preventDefault();focus(i+1)}};
    line.append(t);body.append(line)});
   const add=B('plus','Yapılacak ekle',addItem,'Madde ekle');add.className='kadd';body.append(add);
-  stick.textContent=note.sticker||'';status()}
+  stick.textContent=note.sticker||'';status();rbPaint()}
  function addItem(){const last=rows[rows.length-1];if(last&&!last.text){last.todo=true;last.on=false}else rows.push({todo:true,on:false,text:''});changed();draw();focus(rows.length-1)}
  function toList(){const r=rows[focusAt];if(body.contains(document.activeElement)&&r&&!(focusAt===0&&!r.todo&&r.text)){r.todo=!r.todo;r.on=false;changed();draw();focus(focusAt)}else addItem()}
  function close(){pop?.remove();pop=null}
  function open(kind,build){const same=pop&&pop.dataset.kind===kind;close();root.querySelector('.kmsg')?.remove();if(same)return;pop=h('div','kpop');pop.dataset.kind=kind;pop.onmousedown=e=>e.preventDefault();build(pop);root.append(pop)}
- const paint=()=>{const c=kartRenk(note.color);root.style.background=`linear-gradient(155deg,${c[0]},${c[1]})`};
+ const paint=()=>{const c=kartRenk(note.color);const sh=note.shape&&KART_SHAPES[note.shape];root.classList.toggle('shaped',!!sh);root.classList.toggle('kimgshape',!sh&&!!note.shapeImg);
+  if(sh){root.style.background=kShapeUri(note.shape,c[0]);root.style.padding=sh[2];root.style.filter='drop-shadow(0 3px 6px #0003)'}
+  else if(note.shapeImg){root.style.background='url("'+note.shapeImg+'")';root.style.padding='';root.style.filter=''}
+  else{root.style.background=`linear-gradient(155deg,${c[0]},${c[1]})`;root.style.padding='';root.style.filter=''}
+  body.style.color=note.tc||''};
  function colors(){open('color',p=>{p.append(h('h5','','RENK'),h('div','dots',...Object.keys(KART_RENK).map(c=>{const b=h('button','');b.title='Renk';b.style.background=kartRenk(c)[1];b.onclick=()=>{note.color=c;paint();close();api.change(note)};return b})));
    const ci=h('input','');ci.type='color';ci.value=/^#[0-9a-f]{6}$/i.test(note.color)?note.color:'#FFE680';ci.title='Özel renk seç';ci.style.cssText='width:100%;height:32px;border:0;margin-top:6px;cursor:pointer;background:none';ci.oninput=()=>{note.color=ci.value;paint();api.change(note)};p.append(h('h5','','ÖZEL RENK'),ci)})}
  function emojis(sticker){open(sticker?'sticker':'emoji',p=>{p.append(h('h5','',sticker?'ÇIKARTMA':'EMOJİ'));const g=h('div','grid');
@@ -89,8 +130,27 @@ function kartOlustur(note,api){
    if(sticker&&note.sticker){const b=B('x','Çıkartmayı kaldır',()=>{note.sticker='';stick.textContent='';close();api.change(note)},'Çıkartmayı kaldır');p.append(b)}})}
  function menu(){open('menu',p=>{const item=(i,n,fn)=>p.append(B(i,n,fn,n));
    item('sticker','Büyük çıkartma ekle',()=>{close();emojis(true)});
+   item('shapes','Not şeklini değiştir…',()=>{close();shapeMenu()});
    if(note.img)item('x','Resmi kaldır',()=>{note.img=null;close();draw();api.change(note)});
    item('trash-2','Notu sil',()=>{close();open('del',q=>{q.append(h('h5','','NOT SİLİNSİN Mİ?'),B('trash-2','Evet, sil',()=>api.remove(note),'Evet, sil'),B('x','Vazgeç',close,'Vazgeç'))})})})}
+ function shapeMenu(){open('shape',p=>{const c=kartRenk(note.color)[0];p.append(h('h5','','NOT ŞEKLİ'));const g=h('div','shg');
+   const mk=(bg,title,fn)=>{const b=h('button','');b.title=title;b.style.backgroundImage=bg;if(!/^url\(/.test(bg))b.textContent=title;b.onclick=()=>{fn();close();paint();rbPaint();api.change(note)};g.append(b)};
+   mk('none','Düz',()=>{note.shape='';note.shapeImg=''});
+   Object.keys(KART_SHAPES).forEach(k=>mk(kShapeUri(k,c),KART_SHAPES[k][0],()=>{note.shape=k;note.shapeImg=''}));
+   p.append(g,h('h5','','KARTPOSTAL STİCKERLAR (yazı üstte yarı saydam)'));const g2=h('div','shg');
+   (window.__POSTCARDS||[]).forEach(x=>{const b=h('button','');b.title=x.name;b.style.backgroundImage=`url("${x.src}")`;b.onclick=()=>{note.shape='';note.shapeImg=x.src;close();paint();api.change(note)};g2.append(b)});p.append(g2);
+   let us=[];try{us=(typeof S!=='undefined'&&S.stickers)||[]}catch(e){}
+   if(us.length){p.append(h('h5','','STİCKERLARIM'));const g3=h('div','shg');us.forEach(x=>{const b=h('button','');b.title=x.name;b.style.backgroundImage=`url("${x.src}")`;b.style.backgroundSize='contain';b.onclick=()=>{note.shape='';note.shapeImg=x.src;close();paint();api.change(note)};g3.append(b)});p.append(g3)}})}
+ function rbMenu(){open('rb',p=>{const fill=()=>{p.textContent='';const rb=note.rb||{};const set=o=>{note.rb=Object.assign({},note.rb||{},o);rbPaint();api.change(note);fill()};
+    p.append(h('h5','','RENKLİ YAZI'));const r1=h('div','rbrow');[['yok','Kapalı'],['satir','Satır'],['kelime','Kelime'],['harf','Harf'],['degrade','Degrade']].forEach(([m,l])=>{const b=h('button','',l);if((rb.m||'yok')===m)b.className='on';b.onclick=()=>set({m});r1.append(b)});p.append(r1);
+    p.append(h('h5','','RENK TAKIMI'));const sel=document.createElement('select');Object.entries(window.__KPALN||{canli:'Canlı'}).concat([['ozel','Özel renkler']]).forEach(([k,n])=>{const o=document.createElement('option');o.value=k;o.textContent=n;if((rb.p||'canli')===k)o.selected=true;sel.append(o)});sel.onchange=()=>set({p:sel.value});p.append(sel);
+    if(rb.p==='ozel'){const cs=(rb.c&&rb.c.length?rb.c:['#D6336C','#1C7ED6','#2F9E44']).slice();const row=h('div','cols');
+     cs.forEach((c,i)=>{const ci=document.createElement('input');ci.type='color';ci.value=c;ci.oninput=()=>{cs[i]=ci.value;note.rb=Object.assign({},note.rb,{c:cs.slice()});rbPaint();api.change(note)};row.append(ci)});
+     const plus=h('button','','＋');plus.title='Renk ekle';plus.style.width='28px';plus.onclick=()=>{if(cs.length<10){cs.push(['#E8590C','#7048E8','#0C8599','#F2B705','#D6336C'][cs.length%5]);set({c:cs})}};
+     const minus=h('button','','−');minus.title='Renk çıkar';minus.style.width='28px';minus.onclick=()=>{if(cs.length>1){cs.pop();set({c:cs})}};row.append(plus,minus);p.append(row);
+     const r2=h('div','rbrow');[['İkili',2],['Üçlü',3],['Dörtlü',4]].forEach(([l,n])=>{const b=h('button','',l);b.onclick=()=>{const a=cs.slice(0,n),base=['#D6336C','#1C7ED6','#2F9E44','#E8590C'];while(a.length<n)a.push(base[a.length%4]);set({c:a})};r2.append(b)});p.append(r2)}
+    p.append(h('h5','','TEK RENK (tüm not)'));const tc=document.createElement('input');tc.type='color';tc.value=note.tc||'#2A2F45';tc.style.cssText='width:calc(100% - 12px);margin:2px 6px;height:28px;border:0;background:none';tc.oninput=()=>{note.tc=tc.value;body.style.color=tc.value;api.change(note)};p.append(tc);
+    const rs=h('button','','↺ Yazı rengini sıfırla');rs.onclick=()=>{note.rb=null;note.tc='';paint();rbPaint();api.change(note);fill()};p.append(rs)};fill()})}
  function send(){open('send',p=>{const item=(i,n,key)=>p.append(B(i,n,()=>{close();api.send(note,key)},n));
    const t=api.targets();p.append(h('h5','','NEREYE GÖNDERİLSİN?'));
    if(t.current)item('file-text','Açık sayfa: '+(t.current.title||'Başlıksız'),'page:'+t.current.id);
@@ -120,12 +180,12 @@ function kartOlustur(note,api){
  head.append(flag,pin,B('palette','Renk',colors),B('ellipsis','Diğer',menu));
  if(api.hide)head.append(B('x','Kapat (not silinmez)',()=>api.hide(note)));
  head.onpointerdown=e=>{if((e.target===head||e.target===sp)&&e.button===0)api.drag?.(e)};
- const foot=h('div','kfoot',B('list-checks','Liste',toList,'Liste'),B('image','Resim ekle',()=>file.click(),'Resim'),B('type','Yazı tipi ve harf',fontMenu,'Yazı'),B('smile','Emoji',()=>emojis(false),'Emoji'),B('send','Gönder',send,'Gönder'));
+ const foot=h('div','kfoot',B('list-checks','Liste',toList,'Liste'),B('image','Resim ekle',()=>file.click(),'Resim'),B('type','Yazı tipi ve harf',fontMenu,'Yazı'),B('palette','Renkli yazı',rbMenu,'Renkli'),B('smile','Emoji',()=>emojis(false),'Emoji'),B('send','Gönder',send,'Gönder'));
  root.append(h('div','rib','✓'),head,body,stick,meta,foot,file);
  root.addEventListener('focusin',()=>close());
  body.addEventListener('mousedown',e=>{if(e.target===body){close()}});
  if(!KI.type)KI.type='<polyline points="4 7 4 4 20 4 20 7"/><line x1="9" y1="20" x2="15" y2="20"/><line x1="12" y1="4" x2="12" y2="20"/>';rows=parse(note.text);paint();applyFont();draw();
  return{el:root,say(text){root.querySelector('.kmsg')?.remove();const m=h('div','kmsg',text);root.append(m);setTimeout(()=>m.remove(),2600)},
   focusFirst(){focus(rows.length-1)},
-  update(next){if(['text','img','sticker','color','font'].every(k=>(next[k]||'')===(note[k]||'')))return;const typing=body.contains(document.activeElement);const same=next.text===note.text&&next.img===note.img&&next.sticker===note.sticker;const colorOnly=note.color!==next.color;note=Object.assign(note,next,typing?{text:note.text}:{});paint();applyFont();if(!same&&!typing){rows=parse(note.text);draw()}}};
+  update(next){if(['text','img','sticker','color','font','shape','shapeImg','tc'].every(k=>(next[k]||'')===(note[k]||''))&&JSON.stringify(next.rb||null)===JSON.stringify(note.rb||null))return;const typing=body.contains(document.activeElement);const same=next.text===note.text&&next.img===note.img&&next.sticker===note.sticker;const colorOnly=note.color!==next.color;note=Object.assign(note,next,typing?{text:note.text}:{});paint();applyFont();rbPaint();if(!same&&!typing){rows=parse(note.text);draw()}}};
 }

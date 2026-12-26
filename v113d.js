@@ -24,6 +24,7 @@ const CHECKS=[
 ];
 async function runChecks(){const out=[];for(const [n,f] of CHECKS){let r;try{r=await f()}catch(e){r='Hata: '+e.message}out.push({n,ok:r===true||(typeof r==='string'&&/^(Web|Kapalı|Belge açık|Kullanılan|Desteklenmiyor)/.test(r)),r:r===true?'':String(r)})}return out}
 const VERS=[
+['1.19','Paneller dar pencerede kapalı ve üst üste binmez; ✕ kapatma düğmeleri; Menü/Ayarlar sadeleşti; el yazısı + graffiti yazı tipleri ve yazı tipi yükleme; arayüz yazı tipi çalışır; başlık hizalama; tek tuşla fazla boşluk temizleme (Ctrl+Shift+B) ve otomatik düzeltmeler; koyu temada otomatik yazı rengi; etiket satırı sağ üst balon; yapışkan notta şekil ve renkli yazı; sticker kilitleme ve Pano desteği; onay kutusu onarımı.'],
 ['1.18','Şerit tek satır ve sade; Renkli yazı menüsü (özel 2/3/n renk, hızlı renkler, yazı rengini sıfırla); Odak düğmesi sağ üstte; Ctrl+tekerlek yalnız çalışma alanı; yazı tipi seçici ve arayüz yazı tipi; kartpostal stickerlar, görselden sticker, sticker paketi; yorumda gizli sticker'],
 ['1.17','Renkli yazı aracı (11 palet, satır/kelime/harf/degrade); doodle yazı tipleri; masaüstü pop-up 8 tasarım; yoğun belge şeridi; sayfa simgeleri sağ kolona; Süsleme kütüphanesi (balon, not, ok, süs; boyut/döndürme/yapışkan not); menü ve liste sekme konumları'],
  ['1.16','Menü paneli (üst menü kalktı); yeni logo + görselle değiştirme; üst sekmeler; Ajanda merkezi (Takvim/Görevler/Bugün/Hatırlatma/Zaman); bulut hesapları ekle/çıkar; renkli satırlar'],

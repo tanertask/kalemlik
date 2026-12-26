@@ -18,7 +18,7 @@ const TABS=[
    const p=document.getElementById('lookp');
    if(p){p.style.cssText='position:static;width:auto;max-height:none;box-shadow:none;border:0;padding:0;background:transparent;right:auto;top:auto';b.append(p)}
    b.append(row('Liste görünümü',sel([['min','Minimal'],['det','Ayrıntılı'],['takvim','Takvim']],S.ui.list||'min',v=>{S.ui.list=v;save();show()})));
-   b.append(row('Odak modu',act('Aç / kapat',()=>{closeKd();document.body.classList.toggle('focus')}),'Menüleri gizleyip yalnız yazıya odaklanır'));
+   window.__gorExtra&&window.__gorExtra(b,row,act,chk,sel);
  }],
  ['ik','✨ Simgeler',b=>{
    const h=el('div');b.append(h);try{iconCenter(h)}catch(e){b.append(el('p',{textContent:'Simge merkezi açılamadı: '+e.message}))}
@@ -28,10 +28,10 @@ const TABS=[
    b.append(row('Sağ panel',chk(!S.ui.off.right,()=>{toggleMod('right')})));
    b.append(row('Bölümler',act('Aç / kapat…',go('Sistem',/Bölümleri/)),'Ajanda, Pano, Harita, Kütüphane… hangi bölümler görünsün'));
    b.append(row('Bölünmüş ekran',act('Aç / kapat',()=>{closeKd();toggleSplit()})));
+   b.append(row('Odak modu',act('Aç / kapat',()=>{closeKd();document.body.classList.toggle('focus')}),'Sağ üstteki Odak düğmesiyle de açılır'));
  }],
  ['sen','☁ Senkron',b=>{
-   b.append(row('Google Drive senkron',act('Ayarlar ve bağlantı',go('Sistem',/Google senkron/),1),'Telefon ve bilgisayar arasında eşitleme'));
-   b.append(row('Şimdi eşitle',act('Eşitle',()=>{closeKd();const f=fnOf('Sistem',/Şimdi eşitle/);f&&f()})));
+   try{b.append(window.__accountsBox())}catch(e){b.append(row('Google Drive senkron',act('Ayarlar ve bağlantı',go('Sistem',/Google senkron/),1)))}
    b.append(row('Bu notu Drive’da paylaş',act('Paylaş',go('Sistem',/Drive’da paylaş/))));
  }],
  ['veri','💾 Veri',b=>{
@@ -48,7 +48,7 @@ const TABS=[
    b.append(row('Sağ tık · Tarayıcı eklentisi · Pano',act('Aç…',go('Sistem',/Sağ tık/))));
    b.append(row('Uygulamayı yükle',act('Telefona / bilgisayara yükle',go('Sistem',/Uygulamayı/))));
    if(typeof host!=='undefined'&&host)b.append(row('Masaüstü iğnesi',act('Kişiselleştir…',()=>{closeKd();post({type:'pinStyle'})})));
-   b.append(row('Kullanılan sürüm',el('span',{textContent:'Kalemlik 1.18',style:'color:var(--muted)'})));
+   b.append(row('Kullanılan sürüm',el('span',{textContent:'Kalemlik 1.19',style:'color:var(--muted)'})));
  }]];
 let curTab='gor';
 function openSettings(tab){if(tab)curTab=tab;

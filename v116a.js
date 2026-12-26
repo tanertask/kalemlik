@@ -107,27 +107,21 @@ const RULES=[['✨ Yeni oluştur',/^(Belge|Çizim|Görev|Etkinlik|Yapışkan not
 ['✏️ Düzenle ve not işlemleri',/^Geri al|^Yinele|Sayfa ayarları|Kitap ekle|Şablon galerisi|Arka plan|şablon olarak|Parola|hatırlat/],
 ['🔁 Dönüştür ve dışa aktar',/çevir|birleştir|PDF metnini|Arşivle|PDF \/ Yazdır|Word|Markdown|OCR|PDF çalışma/],
 ['🔎 Keşfet',/Bağlantı haritası|Benzer notlar|Eski sürümler|Tüm görevler|^Ara\b/],
-['🖥 Görünüm',/Odak modu|Bölünmüş|Alt paneli|Sağ paneli|Simge kütüphanesi|Arayüz yazı/],
 ['🛠 Sistem ve yedek',/eşitle|Drive|Google|Yedek|senkron|Piyasa|telefona|Tarayıcı eklentisi|Yapay zekâ anahtarı|Çöp kutusu|Ayarlar/]];
+const DUP=/^(Odak modu|Bölünmüş|Alt paneli|Sağ paneli|Simge kütüphanesi|Arayüz yazı|Tema|Renk ve simge|Yedek|.*Google senkron|Bölümleri|Takvimi dışa|Takvim içe|Çöp kutusunu boşalt|Yapay zekâ anahtarı|Uygulamayı yükle|Sağ tık)/;
 function collect(){const seen=new Set(),groups=RULES.map(r=>[r[0],[]]);groups.push(['📂 Diğer',[]]);
- Object.keys(MENUS).forEach(k=>{let it=[];try{it=MENUS[k]()||[]}catch(e){}it.forEach(x=>{if(!Array.isArray(x)||typeof x[1]!=='function')return;const lab=String(x[0]);if(seen.has(lab)||/^⚙ Ayarlar/.test(lab))return;seen.add(lab);
+ Object.keys(MENUS).forEach(k=>{let it=[];try{it=MENUS[k]()||[]}catch(e){}it.forEach(x=>{if(!Array.isArray(x)||typeof x[1]!=='function')return;const lab=String(x[0]);if(seen.has(lab)||/^⚙ Ayarlar/.test(lab)||DUP.test(lab))return;seen.add(lab);
   let gi=RULES.findIndex(r=>r[1].test(lab));if(gi<0)gi=groups.length-1;groups[gi][1].push(x)})});return groups}
 function qk(label,fn){return btn(label,()=>{fn()})}
 function renderMenu(){panel.textContent='';const q=el('input',{placeholder:'Komut ara…',oninput:()=>fill(q.value.trim().toLowerCase())});
  panel.append(el('div',{className:'mh'},el('b',{textContent:'☰ Menü'}),btn('✕',()=>openMenu(false),'Kapat')),el('div',{className:'mq'},q));
  const body=el('div',{className:'mb'});panel.append(body);
  function fill(f){body.textContent='';
-  body.append(el('div',{className:'qk'},qk('⚙ Ayarlar',()=>{openMenu(false);openSettings()}),qk('🌓 Tema',()=>$('#bTheme').click()),qk('🎨 Renk ve simge',()=>{openMenu(false);$('#bLook').click()}),qk('💾 Yedek al',()=>$('#bBackup').click()),qk('📥 Yedek yükle',()=>$('#bRestore').click())));
-  if(!f){
-   const d1=el('details',{open:true},el('summary',{textContent:'☁ Bulut hesapları'}),accountsBox());body.append(d1);
-   const rb=el('input',{type:'checkbox',checked:!!ui().rainbow,onchange:e=>{ui().rainbow=e.target.checked;save();rainbow()}});
-   const pal=el('select',{onchange:e=>{ui().rbpal=e.target.value;save();rainbow()}},...Object.entries(window.__PNAME||{canli:'Canlı',koyu:'Koyu',pastel:'Pastel (koyu temada)'}).map(([v,n])=>el('option',{value:v,textContent:n,selected:(ui().rbpal||'canli')===v})));
-   body.append(el('details',{open:true},el('summary',{textContent:'🎨 Görünüm özellikleri'}),
-    el('div',{className:'row'},el('label',{},rb,' 🌈 Renkli satırlar (her madde farklı renk)')),el('div',{className:'row'},'Renk takımı ',pal),el('div',{className:'row'},btn('🌈 Renkli yazı aracı… (kelime / harf / degrade)',()=>{openMenu(false);window.__rbDialog&&__rbDialog()})),
-    el('div',{className:'row'},btn('Logoyu görselle değiştir…',pickLogo),btn('Varsayılan logo',()=>{delete ui().logo;save();applyLogo()}))))}
+  body.append(el('div',{className:'qk'},qk('⚙ Ayarlar',()=>{openMenu(false);openSettings()})));
   collect().forEach(([name,items])=>{const its=f?items.filter(x=>String(x[0]).toLowerCase().includes(f)):items;if(!its.length)return;
    const d=el('details',{open:!!f},el('summary',{textContent:name+' ('+its.length+')'}));its.forEach(x=>d.append(el('button',{className:'mi',textContent:x[0],onclick:()=>{openMenu(false);setTimeout(()=>x[1](),30)}})));body.append(d)})}
  fill('')}
+window.__accountsBox=accountsBox;window.__pickLogo=pickLogo;window.__applyLogo=applyLogo;window.__closeMenu=()=>openMenu(false);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden&&!document.querySelector('dialog[open]'))openMenu(false)});
 // ---------- başlat ----------
 function init(){ui();applyLogo();buildTabs();rainbow();buildHub();trimSide();syncTabs();if(ui().menuOpen&&false)openMenu(true)}

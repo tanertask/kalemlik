@@ -52,8 +52,8 @@ function closeF(){const p=$('#fpop');if(p)p.remove()}
 function fontList(cb,cur){closeF()}
 function openFonts(anchor,pickFn,withDefault){closeF();const r=anchor.getBoundingClientRect();
  const lst=el('div',{className:'fl'});const q=el('input',{placeholder:'Yazı tipi ara…'});
- const draw=()=>{lst.textContent='';const f=q.value.trim().toLowerCase();if(withDefault&&!f)lst.append(el('div',{textContent:'Varsayılan',style:'font-size:14px;opacity:.7',onmousedown:e=>{e.preventDefault();pickFn('');closeF()}}));ALLF().filter(n=>!f||n.toLowerCase().includes(f)).forEach(n=>lst.append(el('div',{textContent:n,style:'font-family:"'+n+'",sans-serif',onmousedown:e=>{e.preventDefault();pickFn(n);closeF()}})))};
- q.oninput=draw;draw();const p=el('div',{id:'fpop'},q,lst);document.body.append(p);
+ const draw=()=>{lst.textContent='';const f=q.value.trim().toLowerCase();if(withDefault&&!f)lst.append(el('div',{textContent:'Varsayılan',style:'font-size:14px;opacity:.7',onmousedown:e=>{e.preventDefault();pickFn('');closeF()}}));(()=>{let last='';const ord=window.__FORD||(x=>x);ord(ALLF().filter(n=>!f||n.toLowerCase().includes(f))).forEach(n=>{const c=window.__FCAT?__FCAT(n):'';if(c!==last){last=c;if(c)lst.append(el('div',{textContent:c,style:'font-size:11px;font-weight:700;opacity:.6;padding:6px 8px 2px;cursor:default'}))}lst.append(el('div',{textContent:n,style:'font-family:"'+n+'",sans-serif',onmousedown:e=>{e.preventDefault();pickFn(n);closeF()}}))})})()};
+ q.oninput=draw;draw();const p=el('div',{id:'fpop'},q,lst,el('div',{textContent:'＋ Yazı tipi yükle…',style:'padding:6px 8px;border-top:1px solid var(--line);cursor:pointer;font-size:13px;color:var(--accent,#5468E7)',onmousedown:e=>{e.preventDefault();closeF();window.__fontManager&&__fontManager()}}));document.body.append(p);
  p.style.left=Math.min(r.left,innerWidth-262)+'px';p.style.top=Math.min(r.bottom+4,innerHeight-p.offsetHeight-8)+'px';setTimeout(()=>q.focus(),0);
  setTimeout(()=>document.addEventListener('mousedown',function h(e){if(!p.contains(e.target)){closeF();document.removeEventListener('mousedown',h)}}),0)}
 function fontPick(){document.querySelectorAll('#ribbon .gc select[title="Yazı tipi"]').forEach(s=>{const b=el('button',{className:'fpick',title:'Yazı tipi',textContent:'Yazı tipi ▾',onmousedown:e=>e.preventDefault(),onclick:()=>openFonts(b,n=>{if(!n)return;YZ.focusEd();YZ.css(0);YZ.exec('fontName',n)})});s.replaceWith(b)})}
@@ -71,10 +71,9 @@ document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&['+','-','=',
 function focusBtn(){document.querySelectorAll('header button[title="Panelleri gizle / göster"]').forEach(b=>b.remove());if($('#bFocus'))return;const h=$('header');if(!h)return;const b=btn('Odak',()=>document.body.classList.toggle('focus'),'Odak modu (menüleri gizle / göster)');b.id='bFocus';b.innerHTML=(svg('maximize')||'')+'<span class="lbl"> Odak</span>';b.title='Odak modu: panelleri gizle / göster';h.append(b)}
 // ---- arayüz yazı tipi ----
 function applyUiFont(){let st=$('#uifStyle');if(!st){st=el('style',{id:'uifStyle'});document.head.append(st)}const f=ui().uif;st.textContent=f?`body{font-family:"${f}",system-ui,sans-serif}button,input,select,textarea{font-family:inherit}#editor,#editor *{font-family:revert-layer}`:''}
-window.__uiFont=function(){kd(d=>{d.append(el('h3',{textContent:'🔤 Arayüz yazı tipi'}),el('p',{style:'font-size:12px;opacity:.7',textContent:'Menüler, listeler ve düğmeler için. Belge yazısı etkilenmez.'}));
+window.__uiFontOld=function(){kd(d=>{d.append(el('h3',{textContent:'🔤 Arayüz yazı tipi'}),el('p',{style:'font-size:12px;opacity:.7',textContent:'Menüler, listeler ve düğmeler için. Belge yazısı etkilenmez.'}));
  const l=el('div',{style:'max-height:360px;overflow:auto;border:1px solid var(--line);border-radius:10px'});
  const row=(n,v)=>l.append(el('div',{textContent:n,style:'padding:7px 10px;cursor:pointer;font-size:18px;'+(v?'font-family:"'+v+'"':'')+(ui().uif===v||(!ui().uif&&!v)?';background:var(--soft,#eef)':''),onclick:()=>{ui().uif=v;save();applyUiFont();closeKd();toast('Arayüz yazı tipi: '+n)}}));
  row('Varsayılan (Segoe UI)','');ALLF().forEach(n=>row(n,n));d.append(l,el('div',{className:'acts',style:'margin-top:8px'},btn('Kapat',closeKd)))})};
-{const M=window.MENUS;if(M&&M['Görünüm']){const o=M['Görünüm'];M['Görünüm']=function(){const a=o.apply(this,arguments);a.push(['🔤 Arayüz yazı tipi…',()=>__uiFont()]);return a}}}
-{const st=start;start=function(){const r=st.apply(this,arguments);setTimeout(()=>{focusBtn();applyUiFont()},80);return r}}
+{const st=start;start=function(){const r=st.apply(this,arguments);setTimeout(()=>{focusBtn()},80);return r}}
 })();
